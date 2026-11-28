@@ -1,0 +1,12 @@
+/* v8: aduce paginile Bonix și FPGA (style.css + main.js) la stilul paginii principale (site.css). */
+.page-case { background: #060607; }
+.page-case .brand { font-weight: 800; font-size: 1.3rem; letter-spacing: -.03em; font-stretch: 112%; text-transform: none; }
+.page-case .brand-dot { color: var(--fg-2); }
+@media (min-width: 901px) {
+  .page-case .nav-links a { font-family: "Martian Mono", ui-monospace, monospace; font-size: .78rem; text-transform: uppercase; letter-spacing: .02em; }
+}
+.page-case .nav-cv { font-family: "Martian Mono", ui-monospace, monospace; font-size: .74rem; text-transform: uppercase; border-radius: 99px; }
+.page-case .cs-title { text-transform: uppercase; letter-spacing: -.045em; line-height: .88; max-width: 16ch; }
+.page-case .cs-kicker { font-size: .72rem; text-transform: uppercase; }
+.page-case .sec-title { text-transform: uppercase; letter-spacing: -.04em; }
+.page-case .site-footer { font-family: "Martian Mono", ui-monospace, monospace; font-size: .7rem; text-transform: uppercase; }

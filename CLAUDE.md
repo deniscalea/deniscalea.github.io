@@ -1,8 +1,14 @@
-# site-cv — CALEA
+﻿# site-cv — CALEA
 
 Site personal CV/portofoliu al lui Denis-Alexandru Călin (CTI, UTCN, anul 2), sub brandul **CALEA**. Scop: internship + vitrină pentru proiecte (și pentru ideea de site-uri pentru firme locale, vezi `../IDEI.md`).
 
-## Stack
+## v9 (28 nov, local, NEPUBLICAT): carte de vizită + capitole
+- Ideea (nu designul) vine de la lucas.luvan.ro: primul ecran are tot ce caută o firmă (rol, nume, cele 2 proiecte, Scrie-mi / Descarcă CV / GitHub, „Caut internship”), apoi câte un capitol pe proiect (01 Bonix, 02 FPGA, 03 Despre, 04 Contact) cu cifre concrete. Lucas e coleg de an la UTCN: NU copia aspectul lui (fundal bej, jocul cu litere colorate în nume).
+- `index.html` folosește DOAR `assets/css/site.css` + `assets/js/site.js` (fonturi Geist + Geist Mono; numele „Denis Călin” cu litere normale, pe un rând): i18n (dicționarul `EN` în site.js), litere care glisează pe `.roll`, `fitName` (numele pe un rând pe desktop, pe două sub 640px), shader „metal lichid” grafit în `.metal`, fix pe toată pagina: culoarea proiectului (`--c` pe `.chapter`) colorează lumina și se face fade între secțiuni, capitolele sunt mai întunecate pentru citit (fallback: gradientul CSS din `.card`), bara de capitole care apare după primul ecran. `?shot` în URL oprește animațiile pentru capturi headless (Edge cu `--use-angle=swiftshader --enable-unsafe-swiftshader` randează și shaderul).
+- `proiecte/bonix.html` și `proiecte/fpga.html` rămân pe `style.css` + `main.js` + `assets/css/case.css`. Fără brandul „CALEA” (marca e „DC.”). LeonidaClips NU apare pe site (decizia lui Denis). LinkedIn: comentat în `index.html` până dă Denis link-ul.
+- Secțiunile vechi de mai jos (semnul „C”, canalele) descriu v7.
+
+## Stack (v7)
 Static, fără build și fără npm (v4): `index.html`, `proiecte/fpga.html` (studiu de caz), `assets/css/style.css`, `assets/js/main.js` (comun ambelor pagini: i18n, meniu, dezvăluiri, raze WebGL în hero, semnul 3D „C” pe scroll, lentilă WebGL pe imagini, parallax, simularea plăcii, ceasul din footer), `assets/js/i18n-fpga.js` (textele EN ale studiului de caz), `assets/img/*.webp` (imagini randate din `art/`), `assets/og.png` (Open Graph 1200×630), `assets/favicon.svg`, `assets/CV_Denis_Calin_EN.pdf` + `_RO.pdf`, `cv/` (sursa CV-ului). Paletă închisă (negru #070708, grafit, gunmetal, argint periat), fără culoare de accent și fără temă light; RO/EN. Fără cursor custom. Fonturile vin din Google Fonts; altfel nimic extern.
 
 ## Pornire locală

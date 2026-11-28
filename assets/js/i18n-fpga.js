@@ -1,8 +1,8 @@
 /* Traducerile EN pentru proiecte/fpga.html (textul RO stă direct în HTML). main.js le preia din window.CALEA_EN. */
 window.CALEA_EN = {
-  'cs.brand': 'CALEA, home page',
+  'cs.brand': 'Denis Călin, home page',
   'cs.back': 'All projects',
-  'cs.kicker': 'P.01, case study, 2026',
+  'cs.kicker': '02 / 02, university project, 2026',
   'cs.lede': 'A reaction time game for 4 players, 5 rounds each, built entirely in hardware: VHDL on an FPGA board, with no processor and no software. The board lights the signal LED after a random delay and measures the reaction in milliseconds. Press too early and the fault LED lights up. At the end, the display shows the player with the lowest time.',
   'cs.f1': 'Language',
   'cs.f2': 'Board, tools',

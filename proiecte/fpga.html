@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ro" data-base="../"
-      data-en-title="FPGA Reaction Time Game · Case study · CALEA"
+      data-en-title="FPGA Reaction Time Game · Case study"
       data-en-desc="Case study: a multi-player reaction time game written entirely in VHDL on FPGA. Architecture, FSM, LFSR, Double Dabble, debouncing and a playable simulation."
       data-en-og="A reaction time game for 4 players × 5 rounds, written entirely in VHDL on FPGA: architecture, FSM and a playable simulation.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Joc de reacție pe FPGA · Studiu de caz · CALEA</title>
+  <title>Joc de reacție pe FPGA · Studiu de caz</title>
   <meta name="description" content="Studiu de caz: un joc de timp de reacție pentru mai mulți jucători, scris integral în VHDL pe FPGA. Arhitectura, FSM-ul, LFSR, Double Dabble, debouncing și o simulare jucabilă.">
   <meta name="author" content="Denis-Alexandru Călin">
   <meta name="color-scheme" content="dark">
@@ -14,11 +14,11 @@
   <link rel="canonical" href="https://deniscalea.github.io/proiecte/fpga.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="CALEA">
+  <meta property="og:site_name" content="Denis-Alexandru Călin">
   <meta property="og:url" content="https://deniscalea.github.io/proiecte/fpga.html">
   <meta property="og:locale" content="ro_RO">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="Joc de reacție multi-player pe FPGA · CALEA">
+  <meta property="og:title" content="Joc de reacție multi-player pe FPGA">
   <meta property="og:description" content="Un joc de timp de reacție pentru 4 jucători × 5 runde, scris integral în VHDL pe FPGA: arhitectura, FSM-ul și o simulare jucabilă.">
   <meta property="og:image" content="https://deniscalea.github.io/assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -30,7 +30,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=9">
+  <link rel="stylesheet" href="../assets/css/style.css?v=13">
+  <link rel="stylesheet" href="../assets/css/case.css?v=13">
 
   <script>
     (function () {
@@ -47,7 +48,7 @@
 
   <header class="site-header">
     <nav class="nav wrap" aria-label="Navigație principală" data-i18n-aria="nav.aria">
-      <a class="brand" href="../" aria-label="CALEA, pagina principală" data-i18n-aria="cs.brand">CALEA</a>
+      <a class="brand" href="../" aria-label="Denis Călin, pagina principală" data-i18n-aria="cs.brand">DC<span class="brand-dot">.</span></a>
 
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="meniu" aria-label="Deschide meniul" data-i18n-aria="menu.open">
         <span class="nav-toggle-bar" aria-hidden="true"></span>
@@ -58,8 +59,7 @@
         <ul class="nav-links">
           <li><a href="../#proiecte" data-i18n="nav.projects">Proiecte</a></li>
           <li><a href="../#despre" data-i18n="nav.about">Despre</a></li>
-          <li><a href="../#cv">CV</a></li>
-          <li><a href="../#contact" data-i18n="nav.contact">Contact</a></li>
+                    <li><a href="../#contact" data-i18n="nav.contact">Contact</a></li>
         </ul>
         <div class="nav-tools">
           <div class="lang-switch" role="group" aria-label="Limba site-ului" data-i18n-aria="lang.aria">
@@ -78,7 +78,7 @@
     <!-- ===== Deschidere ===== -->
     <section class="cs-hero" aria-labelledby="cs-titlu" data-reveal="once">
       <div class="wrap">
-        <p class="cs-kicker mono rule-b"><a class="nav-back" href="../#proiecte"><span class="arrow" aria-hidden="true">←</span><span data-i18n="cs.back">Toate proiectele</span></a><span data-i18n="cs.kicker">P.01, studiu de caz, 2026</span></p>
+        <p class="cs-kicker mono rule-b"><a class="nav-back" href="../#proiecte"><span class="arrow" aria-hidden="true">←</span><span data-i18n="cs.back">Toate proiectele</span></a><span data-i18n="cs.kicker">02 / 02, proiect de facultate, 2026</span></p>
         <h1 class="cs-title split" id="cs-titlu" data-i18n="p1.title">Joc de reacție multi-player pe FPGA</h1>
         <div class="cs-intro">
           <p class="cs-lede lift" data-i18n="cs.lede">Un joc de timp de reacție pentru 4 jucători, câte 5 runde fiecare, construit integral în hardware: VHDL pe o placă FPGA, fără procesor și fără software. Placa aprinde LED-ul de semnal după o întârziere aleatoare și măsoară reacția în milisecunde. Dacă apeși prea devreme, se aprinde LED-ul de fault. La final, afișajul arată jucătorul cu cel mai mic timp.</p>
@@ -469,14 +469,14 @@
         </div>
       </div>
       <footer class="site-footer rule-t">
-        <p>© 2026 CALEA, Denis-Alexandru Călin</p>
+        <p>© 2026 Denis-Alexandru Călin</p>
         <p class="clock mono" hidden><span data-i18n="clock.label">Ora în Cluj</span> <time class="clock-time">--:--:--</time></p>
         <a href="#continut" class="mono to-top"><span data-i18n="footer.top">Înapoi sus</span> <span aria-hidden="true">↑</span></a>
       </footer>
     </section>
   </main>
 
-  <script src="../assets/js/i18n-fpga.js?v=9" defer></script>
-  <script src="../assets/js/main.js?v=9" defer></script>
+  <script src="../assets/js/i18n-fpga.js?v=13" defer></script>
+  <script src="../assets/js/main.js?v=13" defer></script>
 </body>
 </html>

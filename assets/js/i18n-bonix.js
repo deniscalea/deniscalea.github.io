@@ -1,9 +1,9 @@
 /* Traducerile EN pentru proiecte/bonix.html (textul RO stă direct în HTML). main.js le preia din window.CALEA_EN. */
 window.CALEA_EN = {
-  'cs.brand': 'CALEA, home page',
+  'cs.brand': 'Denis Călin, home page',
   'cs.back': 'All projects',
   'cs.s1': 'The problem',
-  'bx.kicker': 'CH 02, in progress, 2026',
+  'bx.kicker': '01 / 02, in progress, 2026',
   'p2.f1': 'Platform',
   'p2.f2': 'Data',
   'p2.f2v': 'local SQLite, no account',
