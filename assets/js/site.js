@@ -1,55 +1,48 @@
-/* Denis-Alexandru Călin · v9: i18n, litere care glisează, numele potrivit pe lățime,
-   shader „metal lichid” în primul ecran, bara de capitole, dezvăluiri. Fără biblioteci. */
+/* Denis-Alexandru Călin · v10: i18n, litere care glisează, numele potrivit pe lățime, contur luminos după mouse,
+   cifre care se numără, bento care apare, teanc de carduri la scroll, shader „metal lichid” pe toată pagina. */
 (function () {
   'use strict';
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   function $(s, c) { return (c || document).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
   /* ================= i18n: româna stă în HTML, engleza aici ================= */
   var EN = {
-    'skip': 'Skip to projects',
-    'nav.aria': 'Chapters', 'mark.aria': 'Denis Călin, back to top', 'lang.aria': 'Site language', 'cue.aria': 'To the projects',
-    'nav.about': 'About', 'nav.contact': 'Contact',
-    'hero.eyebrow': '2nd year student · Computer Engineering, UTCN',
-    'hero.lede': 'I build mobile apps and hardware. Two projects made from scratch:',
-    'hero.p1': 'Android app · reads receipts offline',
-    'hero.p2h': 'FPGA reaction game', 'hero.p2': 'VHDL · 4 players × 5 rounds',
-    'cta.write': 'Get in touch', 'cta.cv': 'Download CV',
-    'hero.seek': 'Looking for an internship · Cluj-Napoca or remote',
+    'skip': 'Skip to content',
+    'nav.aria': 'Navigation', 'mark.aria': 'Denis Călin, back to top', 'lang.aria': 'Site language',
+    'nav.overview': 'Overview', 'nav.work': 'Work', 'nav.contact': 'Contact',
+    'hero.pill': 'Available for an internship · 2026',
+    'hero.lede': '2nd year Computer Engineering student at UTCN. I build mobile apps and hardware, from logic gates up to the phone screen.',
+    'cta.work': 'See the work', 'cta.cv': 'Download CV',
+    'bento.h': 'Overview',
+    't1.tag': 'Android app', 't1.p': 'Reads receipts offline, item by item, and shows you where the money goes.', 't1.s': 'items read correctly from a real Lidl receipt',
+    't2.tag': 'Hardware · VHDL', 't2.h': 'FPGA reaction game', 't2.s': 'players × rounds, no processor, 1 ms precision',
+    't3.tag': 'Education', 't3.s': 'Computer Science and Information Technology, 2nd year',
+    't4.s': 'Looking for an internship, in Cluj or remote',
+    't5.tag': 'I use', 't5.j': 'Java (learning)', 't5.s': 'SQL (learning)', 't5.l': 'Romanian native, English B2',
+    't6.l': 'Download, one page',
     'link.newtab': ' (opens in a new tab)', 'link.code': 'Code on GitHub', 'ch.case': 'Case study',
+    'work.h': 'Work',
     'b.label': 'Android app · in progress, v0.6',
     'b.lede': 'Take a photo of a receipt and the app reads it with no internet, item by item. Then you see how much went on bananas, parking or deliveries, by week and by month.',
     'b.alt1': 'Bonix home screen: this month’s spending, the chart and the categories',
     'b.alt2': 'Check receipt screen: the items recognised on a Lidl receipt and the total',
     'b.cap': 'Screenshots from the app, with demo data',
-    'b.s1': 'items read correctly from a real Lidl receipt, exact total 64.77 lei',
-    'b.s2': 'on a real Carrefour receipt, 26.23 lei',
-    'b.s3': 'automated tests, with Lidl, Kaufland and Carrefour receipts',
-    'b.s4': 'smooth animations, measured on the phone',
-    'b.t5': '4 languages', 'b.t6': '5 themes',
-    'b.code': 'The code goes on GitHub once I clean the project up.',
+    'b.s1': 'items on a real Lidl receipt, exact total 64.77 lei', 'b.s2': 'on a real Carrefour receipt', 'b.s3': 'automated tests', 'b.s4': 'smooth animations, measured on the phone',
+    'b.t5': '4 languages', 'b.t6': '5 themes', 'b.code': 'The code goes on GitHub once I clean the project up.',
     'f.label': 'Hardware · university project, 2026', 'f.title': 'FPGA reaction game',
     'f.lede': 'A reaction time game for 4 players, written entirely in VHDL, with no processor and no software. Press too early and it is a fault; at the end the lowest time wins.',
     'f.alt1': 'Render of an FPGA chip labelled TOP_GAME, with traces leaving the pins',
     'f.alt2': 'The 7-segment display: player 1, round 3, 247 milliseconds',
     'f.cap': 'The chip and the game display, rendered from the project',
-    'f.s1': 'players × rounds, with a random delay of 1–5 s',
-    'f.s2': 'VHDL files, a state machine with 11 states',
-    'f.s3': 'precision, from the board’s 100 MHz clock',
-    'f.s4': 'skips the round, resets the player or, held for 2 s, the whole game',
+    'f.s1': 'players × rounds, random delay of 1–5 s', 'f.s2': 'VHDL files, state machine with 11 states', 'f.s3': 'precision, from the 100 MHz clock', 'f.s4': 'skips the round, resets the player or the whole game',
     'f.t5': '7-segment display', 'f.case': 'Case study + simulation',
-    'a.label': 'About', 'a.title': 'I like understanding a system from the bottom up.',
-    'a.lede': 'I’m 20 and I study in Cluj. At university I went from logic gates to VHDL and C++, and at home I build the app I use every day. I’m looking for a team I can learn from.',
-    'a.h1': 'Education', 'a.school': 'Technical University of Cluj-Napoca', 'a.prog': 'Computer Science and Information Technology, 2nd year (2025 – present)',
-    'a.h2': 'I use', 'a.use': 'C/C++ and VHDL at university, Flutter and Dart in Bonix. Java and SQL I’m learning this year.',
-    'a.h3': 'Languages', 'a.lang': 'Romanian, native. English, B2.',
-    'a.h4': 'CV, one page', 'cv.ro': 'Romanian', 'cv.en': 'English',
-    'c.title': 'Let’s talk.', 'c.lead': 'Have an internship or a project I could help with? Send me an email.',
-    'c.copy': 'Copy', 'c.copied': 'Copied', 'c.cv': 'PDF, one page',
-    'foot.top': 'Back to top'
+    'c.pill': 'I reply by email', 'c.title': 'Let’s build something.', 'c.lead': 'Have an internship or a project I could help with? Write to me.',
+    'c.copy': 'Copy', 'c.copied': 'Copied', 'c.write': 'Send an email',
+    'foot.made': 'HTML, CSS and WebGL, no framework.', 'foot.top': 'Back to top'
   };
   var lang = root.getAttribute('lang') === 'en' ? 'en' : 'ro';
   var RO = { 'c.copied': 'Copiat' };
@@ -58,7 +51,6 @@
   $$('[data-i18n-alt]').forEach(function (el) { RO['alt:' + el.getAttribute('data-i18n-alt')] = el.getAttribute('alt'); });
   function t(k) { return lang === 'en' && EN[k] != null ? EN[k] : RO[k]; }
 
-  /* ================= litere care glisează ================= */
   function roll(el) {
     var text = el.getAttribute('data-rt') || el.textContent;
     el.setAttribute('data-rt', text);
@@ -108,51 +100,82 @@
     b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); if (l !== lang) { store('lang', l); applyLang(l); } });
   });
 
-  /* ================= numele: pe un rând (desktop) sau două (telefon), cât încape ================= */
+  /* ================= numele, pe un rând, cât încape ================= */
   var nameEl = $('.name');
   function fitName() {
     if (!nameEl) return;
-    var box = nameEl.parentNode;
-    var avail = box.clientWidth;
+    var avail = nameEl.parentNode.clientWidth;
     nameEl.style.fontSize = '100px';
-    var stacked = false; /* „Denis Călin” încape pe un rând și pe telefon */
-    var w = 0;
-    if (stacked) $$('.name-w', nameEl).forEach(function (x) { w = Math.max(w, x.getBoundingClientRect().width); });
-    else w = $('.name-row', nameEl).getBoundingClientRect().width;
+    var w = $('.name-row', nameEl).getBoundingClientRect().width;
     if (!w) return;
-    var size = 100 * avail * (stacked ? 0.98 : 0.92) / w;
-    var vh = window.innerHeight;
-    size = Math.min(size, stacked ? vh * 0.12 : vh * 0.17, 150);
+    var size = Math.min(100 * avail * 0.94 / w, window.innerHeight * 0.2, 176);
     nameEl.style.fontSize = size.toFixed(2) + 'px';
   }
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(fitName, 80); });
 
-  /* ================= bara de sus + capitolul curent ================= */
-  var top = $('.top'), card = $('.card');
-  function onScroll() { if (top) top.classList.toggle('is-solid', window.scrollY > (card ? card.offsetHeight * 0.6 : 40)); }
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  var navLinks = $$('.chapters a[href^="#"]');
+  /* ================= contur luminos care urmărește mouse-ul ================= */
+  if (fine && !reduce) {
+    document.addEventListener('pointermove', function (e) {
+      var el = e.target.closest && e.target.closest('.spot'); if (!el) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
+
+  /* ================= secțiunea curentă în dock ================= */
+  var navLinks = $$('.dock-links a[href^="#"]');
   if ('IntersectionObserver' in window && navLinks.length) {
     var io2 = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
-        navLinks.forEach(function (a) {
-          if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true');
-          else a.removeAttribute('aria-current');
-        });
+        navLinks.forEach(function (a) { if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     navLinks.forEach(function (a) { var s = $(a.getAttribute('href')); if (s) io2.observe(s); });
   }
 
-  /* ================= dezvăluiri (o singură dată) ================= */
-  var items = $$('.chapter');
-  if ('IntersectionObserver' in window && !reduce) {
+  /* ================= cifre care se numără ================= */
+  function countUp(el) {
+    var to = +el.getAttribute('data-to'), t0 = performance.now(), d = 1200;
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * e);
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* ================= bento + cifre: o singură dată, când intră pe ecran ================= */
+  $$('.bento .tile').forEach(function (el, i) { el.style.setProperty('--k', i); });
+  var watch = $$('.bento, .count');
+  if ('IntersectionObserver' in window && !reduce && !root.classList.contains('shot')) {
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    items.forEach(function (el) { io.observe(el); });
-  } else items.forEach(function (el) { el.classList.add('is-in'); });
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        if (e.target.classList.contains('count')) countUp(e.target); else e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.15 });
+    watch.forEach(function (el) { io.observe(el); });
+  } else watch.forEach(function (el) { el.classList.add('is-in'); });
+
+  /* ================= teanc de carduri: cardul de dedesubt se micșorează și se stinge ================= */
+  var cards = $$('.stack .card');
+  var stackOn = !reduce && window.matchMedia('(min-width: 1001px)');
+  function stack() {
+    if (!stackOn || !stackOn.matches) { cards.forEach(function (c) { c.style.removeProperty('--sc'); c.style.removeProperty('--br'); c.style.removeProperty('--top'); }); return; }
+    // cardul mai înalt decât ecranul se lipește abia când i se vede tot (cu butonul de jos)
+    cards.forEach(function (c) { c.style.setProperty('--top', Math.min(92, window.innerHeight - c.offsetHeight - 24) + 'px'); });
+    for (var i = 0; i < cards.length - 1; i++) {
+      var me = cards[i].getBoundingClientRect(), nx = cards[i + 1].getBoundingClientRect();
+      var p = Math.max(0, Math.min(1, (me.bottom - nx.top) / me.height));
+      cards[i].style.setProperty('--sc', (1 - p * 0.06).toFixed(4));
+      cards[i].style.setProperty('--br', (1 - p * 0.45).toFixed(3));
+    }
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; stack(); }); } }, { passive: true });
+  window.addEventListener('resize', stack);
 
   /* ================= copiază emailul ================= */
   $$('.copy').forEach(function (b) {
@@ -164,17 +187,14 @@
   });
 
   /* ================= ora din Cluj ================= */
-  var clock = $('.clock');
-  if (clock && window.Intl) {
+  var clockT = $('.clock-t');
+  if (clockT && window.Intl) {
     var fmt = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit' });
-    var tick = function () { $('.clock-t').textContent = fmt.format(new Date()); };
-    tick(); clock.hidden = false; setInterval(tick, 20000);
+    var tick = function () { clockT.textContent = fmt.format(new Date()); };
+    tick(); setInterval(tick, 15000);
   }
 
-  /* ================= „metal lichid”: shader WebGL în primul ecran =================
-     Un câmp de înălțime (fbm deformat) tratat ca o foaie de crom: normala reflectă un „studio” cu
-     dungi de lumină. Grafit, rece, mai luminos spre margini și întunecat în centru, sub text.
-     Rezoluție pe jumătate, ~30 fps, oprit când nu se vede; fără GPU rămâne gradientul din CSS. */
+  /* ================= „metal lichid”: shader WebGL fix pe toată pagina ================= */
   function metal() {
     var canvas = $('.metal'); if (!canvas) return;
     var gl = null;
@@ -226,16 +246,17 @@
        (textul trebuie să se citească), iar trecerea dintre secțiuni e un fade lin. */
     var NEUTRAL = [.86, .89, .94];
     function rgb(el) { var q = el.style.getPropertyValue('--c').trim().split(/\s+/).map(Number); return [q[0] / 255, q[1] / 255, q[2] / 255]; }
-    var stops = $$('.card, .chapter').map(function (el) {
-      var isCard = el.classList.contains('card'), colored = !!el.style.getPropertyValue('--c');
-      return { el: el, tint: colored ? rgb(el) : NEUTRAL, amt: colored ? .75 : 0, dark: isCard ? 0 : (colored ? .4 : .62), vig: isCard ? 1 : 0 };
+    var stops = $$('[data-stop]').map(function (el) {
+      var isHero = el.classList.contains('hero'), colored = !!el.style.getPropertyValue('--c');
+      return { el: el, tint: colored ? rgb(el) : NEUTRAL, amt: colored ? .8 : 0, dark: isHero ? 0 : (colored ? .3 : .42), vig: isHero ? 1 : 0 };
     });
     var cur = { tint: NEUTRAL.slice(), amt: 0, dark: 0, vig: 1 };
     function target() {
       var c = window.scrollY + window.innerHeight * .5, zone = window.innerHeight * .55, i = 0;
-      for (var k = 0; k < stops.length; k++) if (stops[k].el.offsetTop <= c) i = k;
+      var tops = stops.map(function (s) { return s.el.getBoundingClientRect().top + window.scrollY; });
+      for (var k = 0; k < stops.length; k++) if (tops[k] <= c) i = k;
       var A = stops[i], B = stops[Math.min(i + 1, stops.length - 1)];
-      var f = B === A ? 0 : Math.max(0, Math.min(1, (c - (B.el.offsetTop - zone)) / zone));
+      var f = B === A ? 0 : Math.max(0, Math.min(1, (c - (tops[Math.min(i + 1, stops.length - 1)] - zone)) / zone));
       f = f * f * (3 - 2 * f);
       function L(x, y) { return x + (y - x) * f; }
       return { tint: [L(A.tint[0], B.tint[0]), L(A.tint[1], B.tint[1]), L(A.tint[2], B.tint[2])], amt: L(A.amt, B.amt), dark: L(A.dark, B.dark), vig: L(A.vig, B.vig) };
@@ -288,5 +309,6 @@
   fitName();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
   window.addEventListener('load', fitName);
+  stack();
   metal();
 })();

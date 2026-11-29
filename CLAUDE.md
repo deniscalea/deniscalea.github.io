@@ -1,11 +1,12 @@
-﻿# site-cv — CALEA
+# site-cv — CALEA
 
 Site personal CV/portofoliu al lui Denis-Alexandru Călin (CTI, UTCN, anul 2), sub brandul **CALEA**. Scop: internship + vitrină pentru proiecte (și pentru ideea de site-uri pentru firme locale, vezi `../IDEI.md`).
 
-## v9 (28 nov, local, NEPUBLICAT): carte de vizită + capitole
-- Ideea (nu designul) vine de la lucas.luvan.ro: primul ecran are tot ce caută o firmă (rol, nume, cele 2 proiecte, Scrie-mi / Descarcă CV / GitHub, „Caut internship”), apoi câte un capitol pe proiect (01 Bonix, 02 FPGA, 03 Despre, 04 Contact) cu cifre concrete. Lucas e coleg de an la UTCN: NU copia aspectul lui (fundal bej, jocul cu litere colorate în nume).
-- `index.html` folosește DOAR `assets/css/site.css` + `assets/js/site.js` (fonturi Geist + Geist Mono; numele „Denis Călin” cu litere normale, pe un rând): i18n (dicționarul `EN` în site.js), litere care glisează pe `.roll`, `fitName` (numele pe un rând pe desktop, pe două sub 640px), shader „metal lichid” grafit în `.metal`, fix pe toată pagina: culoarea proiectului (`--c` pe `.chapter`) colorează lumina și se face fade între secțiuni, capitolele sunt mai întunecate pentru citit (fallback: gradientul CSS din `.card`), bara de capitole care apare după primul ecran. `?shot` în URL oprește animațiile pentru capturi headless (Edge cu `--use-angle=swiftshader --enable-unsafe-swiftshader` randează și shaderul).
-- `proiecte/bonix.html` și `proiecte/fpga.html` rămân pe `style.css` + `main.js` + `assets/css/case.css`. Fără brandul „CALEA” (marca e „DC.”). LeonidaClips NU apare pe site (decizia lui Denis). LinkedIn: comentat în `index.html` până dă Denis link-ul.
+## v10 (29 nov, local, NEPUBLICAT până zice Denis „publică”): bento + teanc de carduri
+- Structura `index.html`: hero (pastilă „Disponibil pentru internship”, numele „Denis Călin” cu luciu animat, CTA, bandă cu tehnologii) → bento „Pe scurt” (Bonix mare, FPGA, UTCN, ora din Cluj + caut internship, stack, CV, GitHub) → „Proiecte”: carduri de sticlă `position: sticky` care se suprapun (cel de dedesubt se micșorează și se stinge, doar >1000px) → contact.
+- Doar `assets/css/site.css` + `assets/js/site.js` (fonturi Geist + Geist Mono). `.spot` = contur luminos care urmărește mouse-ul (`--mx/--my`). `.count[data-to]` se numără când apare. Shaderul „metal lichid” e `canvas.metal` fix pe toată pagina; fiecare `[data-stop]` (cu `--c` opțional) dă culoarea și cât se întunecă fundalul; fade lin între secțiuni.
+- `?shot` în URL oprește animațiile pentru capturi (Edge headless cu `--use-angle=swiftshader --enable-unsafe-swiftshader` randează și shaderul).
+- Ideea „carte de vizită + proiecte” vine de la lucas.luvan.ro (coleg de an la UTCN): NU copia aspectul lui. Paginile Bonix/FPGA rămân pe `style.css` + `main.js` + `case.css`. LeonidaClips NU apare pe site. LinkedIn: comentat până dă Denis link-ul.
 - Secțiunile vechi de mai jos (semnul „C”, canalele) descriu v7.
 
 ## Stack (v7)
