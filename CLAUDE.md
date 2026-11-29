@@ -2,7 +2,7 @@
 
 Site personal CV/portofoliu al lui Denis-Alexandru Călin (CTI, UTCN, anul 2), sub brandul **CALEA**. Scop: internship + vitrină pentru proiecte (și pentru ideea de site-uri pentru firme locale, vezi `../IDEI.md`).
 
-## v10 (29 nov, local, NEPUBLICAT până zice Denis „publică”): bento + teanc de carduri
+## v10 (publicat 29 nov, commit 6ea2b10): bento + teanc de carduri
 - Structura `index.html`: hero (pastilă „Disponibil pentru internship”, numele „Denis Călin” cu luciu animat, CTA, bandă cu tehnologii) → bento „Pe scurt” (Bonix mare, FPGA, UTCN, ora din Cluj + caut internship, stack, CV, GitHub) → „Proiecte”: carduri de sticlă `position: sticky` care se suprapun (cel de dedesubt se micșorează și se stinge, doar >1000px) → contact.
 - Doar `assets/css/site.css` + `assets/js/site.js` (fonturi Geist + Geist Mono). `.spot` = contur luminos care urmărește mouse-ul (`--mx/--my`). `.count[data-to]` se numără când apare. Shaderul „metal lichid” e `canvas.metal` fix pe toată pagina; fiecare `[data-stop]` (cu `--c` opțional) dă culoarea și cât se întunecă fundalul; fade lin între secțiuni.
 - `?shot` în URL oprește animațiile pentru capturi (Edge headless cu `--use-angle=swiftshader --enable-unsafe-swiftshader` randează și shaderul).
