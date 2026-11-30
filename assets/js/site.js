@@ -1,5 +1,5 @@
-/* Denis-Alexandru Călin · v10: i18n, litere care glisează, numele potrivit pe lățime, contur luminos după mouse,
-   cifre care se numără, bento care apare, teanc de carduri la scroll, shader „metal lichid” pe toată pagina. */
+/* Denis-Alexandru Călin · v12: i18n, litere care glisează, numele potrivit pe lățime, contur luminos după mouse,
+   teanc de carduri la scroll, shader „metal lichid” pe toată pagina. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -13,33 +13,34 @@
   var EN = {
     'skip': 'Skip to content',
     'nav.aria': 'Navigation', 'mark.aria': 'Denis Călin, back to top', 'lang.aria': 'Site language',
-    'nav.overview': 'Overview', 'nav.work': 'Work', 'nav.contact': 'Contact',
+    'nav.work': 'Work', 'nav.studies': 'Education', 'nav.contact': 'Contact',
     'hero.pill': 'Available for an internship · 2026',
     'hero.lede': '2nd year Computer Engineering student at UTCN. I build mobile apps and hardware, from logic gates up to the phone screen.',
     'cta.work': 'See the work', 'cta.cv': 'Download CV',
-    'bento.h': 'Overview',
-    't1.tag': 'Android app', 't1.p': 'Reads receipts offline, item by item, and shows you where the money goes.', 't1.s': 'items read correctly from a real Lidl receipt',
-    't2.tag': 'Hardware · VHDL', 't2.h': 'FPGA reaction game', 't2.s': 'players × rounds, no processor, 1 ms precision',
-    't3.tag': 'Education', 't3.s': 'Computer Science and Information Technology, 2nd year',
-    't4.s': 'Looking for an internship, in Cluj or remote',
-    't5.tag': 'I use', 't5.j': 'Java (learning)', 't5.s': 'SQL (learning)', 't5.l': 'Romanian native, English B2',
-    't6.l': 'Download, one page',
-    'link.newtab': ' (opens in a new tab)', 'link.code': 'Code on GitHub', 'ch.case': 'Case study',
+    'link.newtab': ' (opens in a new tab)', 'link.code': 'Code on GitHub',
     'work.h': 'Work',
-    'b.label': 'Android app · in progress, v0.6',
-    'b.lede': 'Take a photo of a receipt and the app reads it with no internet, item by item. Then you see how much went on bananas, parking or deliveries, by week and by month.',
-    'b.alt1': 'Bonix home screen: this month’s spending, the chart and the categories',
-    'b.alt2': 'Check receipt screen: the items recognised on a Lidl receipt and the total',
+    'b.label': 'Android app · in progress, v1.3',
+    'b.lede': 'An expense app for the phone, which I build in Flutter. Take a photo of a receipt and the app reads it with no internet, item by item, and sorts everything into categories. Then you see how much went on food, parking or deliveries and how much is left until the monthly limit.',
+    'b.p1': 'Reads real receipts from Lidl, Kaufland and Carrefour, with OCR right on the phone',
+    'b.p2': 'The data stays only on the phone (SQLite), no account',
+    'b.p3': '4 languages and 27 automated tests',
+    'b.alt1': 'Home screen: how much is left to spend this month, with the limit ring',
+    'b.alt2': 'Scan receipt screen: a Lidl receipt read line by line',
+    'b.alt3': 'Expenses screen: the month total and the latest payments',
     'b.cap': 'Screenshots from the app, with demo data',
-    'b.s1': 'items on a real Lidl receipt, exact total 64.77 lei', 'b.s2': 'on a real Carrefour receipt', 'b.s3': 'automated tests', 'b.s4': 'smooth animations, measured on the phone',
-    'b.t5': '4 languages', 'b.t6': '5 themes', 'b.code': 'The code goes on GitHub once I clean the project up.',
+    'b.code': 'The code goes on GitHub once I clean the project up.',
     'f.label': 'Hardware · university project, 2026', 'f.title': 'FPGA reaction game',
-    'f.lede': 'A reaction time game for 4 players, written entirely in VHDL, with no processor and no software. Press too early and it is a fault; at the end the lowest time wins.',
+    'f.lede': 'A reaction time game for 4 players, made only of hardware: VHDL on a Nexys A7 board, with no processor and no software. After a random pause of 1–5 seconds an LED lights up, and the board measures in milliseconds how long you take to press. Press too early and it is a fault; after 5 rounds the display shows the fastest player.',
+    'f.p1': 'An 11-state machine drives a datapath: 14 VHDL files',
+    'f.p2': 'The random pause comes from a 16-bit LFSR, the time from the 100 MHz clock',
     'f.alt1': 'Render of an FPGA chip labelled TOP_GAME, with traces leaving the pins',
     'f.alt2': 'The 7-segment display: player 1, round 3, 247 milliseconds',
     'f.cap': 'The chip and the game display, rendered from the project',
-    'f.s1': 'players × rounds, random delay of 1–5 s', 'f.s2': 'VHDL files, state machine with 11 states', 'f.s3': 'precision, from the 100 MHz clock', 'f.s4': 'skips the round, resets the player or the whole game',
-    'f.t5': '7-segment display', 'f.case': 'Case study + simulation',
+    'f.t5': '7-segment display',
+    's.h': 'Education', 's.now': 'present',
+    's.uni': 'Computer Science and Information Technology, 2nd year · Faculty of Automation and Computer Science',
+    's.use': 'I use', 's.lang': 'Languages',
+    't5.j': 'Java (learning)', 't5.s': 'SQL (learning)', 't5.l': 'Romanian native, English B2',
     'c.pill': 'I reply by email', 'c.title': 'Let’s build something.', 'c.lead': 'Have an internship or a project I could help with? Write to me.',
     'c.copy': 'Copy', 'c.copied': 'Copied', 'c.write': 'Send an email',
     'foot.made': 'HTML, CSS and WebGL, no framework.', 'foot.top': 'Back to top'
@@ -135,30 +136,6 @@
     navLinks.forEach(function (a) { var s = $(a.getAttribute('href')); if (s) io2.observe(s); });
   }
 
-  /* ================= cifre care se numără ================= */
-  function countUp(el) {
-    var to = +el.getAttribute('data-to'), t0 = performance.now(), d = 1200;
-    (function step(now) {
-      var p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(to * e);
-      if (p < 1) requestAnimationFrame(step);
-    })(t0);
-  }
-
-  /* ================= bento + cifre: o singură dată, când intră pe ecran ================= */
-  $$('.bento .tile').forEach(function (el, i) { el.style.setProperty('--k', i); });
-  var watch = $$('.bento, .count');
-  if ('IntersectionObserver' in window && !reduce && !root.classList.contains('shot')) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        if (e.target.classList.contains('count')) countUp(e.target); else e.target.classList.add('is-in');
-        io.unobserve(e.target);
-      });
-    }, { threshold: 0.15 });
-    watch.forEach(function (el) { io.observe(el); });
-  } else watch.forEach(function (el) { el.classList.add('is-in'); });
-
   /* ================= teanc de carduri: cardul de dedesubt se micșorează și se stinge ================= */
   var cards = $$('.stack .card');
   var stackOn = !reduce && window.matchMedia('(min-width: 1001px)');
@@ -185,14 +162,6 @@
       if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).then(done, function () {});
     });
   });
-
-  /* ================= ora din Cluj ================= */
-  var clockT = $('.clock-t');
-  if (clockT && window.Intl) {
-    var fmt = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit' });
-    var tick = function () { clockT.textContent = fmt.format(new Date()); };
-    tick(); setInterval(tick, 15000);
-  }
 
   /* ================= „metal lichid”: shader WebGL fix pe toată pagina ================= */
   function metal() {

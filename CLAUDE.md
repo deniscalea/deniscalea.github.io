@@ -9,6 +9,16 @@ Site personal CV/portofoliu al lui Denis-Alexandru Călin (CTI, UTCN, anul 2), s
 - Ideea „carte de vizită + proiecte” vine de la lucas.luvan.ro (coleg de an la UTCN): NU copia aspectul lui. Paginile Bonix/FPGA rămân pe `style.css` + `main.js` + `case.css`. LeonidaClips NU apare pe site. LinkedIn: https://www.linkedin.com/in/denis-calin-08b694452/ (în contact).
 - Secțiunile vechi de mai jos (semnul „C”, canalele) descriu v7.
 
+## v12 (publicat 30 nov): site-ul = CV-ul, o singură pagină
+- Cererea lui Denis: totul pe o pagină, puțin text la fiecare. `index.html` = hero → Proiecte (Bonix: 3 poze cu ramă de iPhone în `.fig-gallery` + 3–4 rânduri de explicație și `.points`; FPGA: explicație scurtă + buton „Codul pe GitHub”) → Studii (`.cv-card`: UTCN, ce folosesc, limbi) → contact.
+- Scoase: bento-ul „Pe scurt”, ora din Cluj, cifrele care se numără, căsuțele cu statistici și butoanele „Studiul de caz”. Paginile `proiecte/*.html` există încă, dar nu mai au link de pe pagina principală. Nu readuce bento-ul sau ora.
+- Copii de siguranță pentru v11: `_capturi/v13/index.v11.html`, `site.v11.css`, `site.v11.js`.
+
+## v11 (publicat 30 nov, împreună cu v12): ramă iPhone 18 Pro + capturi BONX v1.3
+- Telefoanele (`.phone-shell` în `style.css`, `.fig-phones .phone` / `.t-phone` în `site.css`) au ramă de titan cu butoane laterale (`::before`/`::after`).
+- Capturile BONX: aplicația rulează pe emulatorul `Medium_Phone_API_37.0` (x86_64, deci APK `--target-platform android-x64`; cel arm64 crapă) cu datele demo, în română. `adb exec-out screencap -p` → `_capturi/v13/01-acasa.png` … `07-setari.png`, apoi `python _capturi/v13/iphone.py` acoperă bara de stare Android cu una de iPhone (9:41, Dynamic Island) și scrie `assets/img/bonix-*.webp` (600×1333). Când refaci pozele, crești `?v=` pe imagini. NU folosi telefonul lui Denis pentru capturi.
+- Galeria din `proiecte/bonix.html` e 02 Acasă jos · 03 ＋ · 04 Scanează · 05 Sumă · 06 Cheltuieli · 07 Setări; textele le schimbi cu `_capturi/v13/texte.py`, ca model.
+
 ## Stack (v7)
 Static, fără build și fără npm (v4): `index.html`, `proiecte/fpga.html` (studiu de caz), `assets/css/style.css`, `assets/js/main.js` (comun ambelor pagini: i18n, meniu, dezvăluiri, raze WebGL în hero, semnul 3D „C” pe scroll, lentilă WebGL pe imagini, parallax, simularea plăcii, ceasul din footer), `assets/js/i18n-fpga.js` (textele EN ale studiului de caz), `assets/img/*.webp` (imagini randate din `art/`), `assets/og.png` (Open Graph 1200×630), `assets/favicon.svg`, `assets/CV_Denis_Calin_EN.pdf` + `_RO.pdf`, `cv/` (sursa CV-ului). Paletă închisă (negru #070708, grafit, gunmetal, argint periat), fără culoare de accent și fără temă light; RO/EN. Fără cursor custom. Fonturile vin din Google Fonts; altfel nimic extern.
 

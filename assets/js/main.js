@@ -52,7 +52,7 @@
     'p2.s1l': 'Android app, in Dart, with SQLite',
     'p2.s2l': 'screens, with swipe between them',
     'p2.s3l': 'categories, from fruit to subscriptions',
-    'ph.alt': 'Bonix, the Home screen: 1,726 lei spent in November, the month chart and the categories',
+    'ph.alt': 'Bonix, the Home screen: 196.98 lei left to spend this month, 90% of the limit, and 1,803.02 lei spent',
     'ph.cap': 'Screenshots from the app, with its demo data',
     'ph.o1': 'Bananas',
     'chan.read': 'signal',
