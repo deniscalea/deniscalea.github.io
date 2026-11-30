@@ -33,9 +33,8 @@
     'f.lede': 'A reaction time game for 4 players, made only of hardware: VHDL on a Nexys A7 board, with no processor and no software. After a random pause of 1–5 seconds an LED lights up, and the board measures in milliseconds how long you take to press. Press too early and it is a fault; after 5 rounds the display shows the fastest player.',
     'f.p1': 'An 11-state machine drives a datapath: 14 VHDL files',
     'f.p2': 'The random pause comes from a 16-bit LFSR, the time from the 100 MHz clock',
-    'f.alt1': 'Render of an FPGA chip labelled TOP_GAME, with traces leaving the pins',
-    'f.alt2': 'The 7-segment display: player 1, round 3, 247 milliseconds',
-    'f.cap': 'The chip and the game display, rendered from the project',
+    'f.alt1': 'The Nexys A7 board running the game: the display shows player 1, round 3, 247 milliseconds',
+    'f.cap': 'The Nexys A7 board the game runs on, drawn after the real one',
     'f.t5': '7-segment display',
     's.h': 'Education', 's.now': 'present',
     's.uni': 'Computer Science and Information Technology, 2nd year · Faculty of Automation and Computer Science',
@@ -163,7 +162,7 @@
     });
   });
 
-  /* ================= „metal lichid”: shader WebGL fix pe toată pagina ================= */
+  /* ================= „fascicule de lumină”: shader WebGL fix pe toată pagina, ca fundalul aplicației Bonix ================= */
   function metal() {
     var canvas = $('.metal'); if (!canvas) return;
     var gl = null;
@@ -175,28 +174,41 @@
       'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
       'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
       'return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
-      'float fb(vec2 p){float v=0.,a=.5;mat2 R=mat2(.8,.6,-.6,.8);for(int k=0;k<3;k++){v+=a*n(p);p=R*p*2.02+3.1;a*=.5;}return v;}',
-      'float H(vec2 p,float T){vec2 q=vec2(fb(p+T*.6),fb(p+vec2(5.2,1.3)-T*.5));return fb(p*1.1+1.8*q+vec2(T*.3,-T*.2));}',
+      'float fb(vec2 p){float v=0.,a=.5;mat2 R=mat2(.8,.6,-.6,.8);for(int k=0;k<4;k++){v+=a*n(p);p=R*p*2.02+3.1;a*=.5;}return v;}',
+      /* fascicul de lumină: bandă moale de-a lungul unei drepte (unghi a, decalaj o, lățime w), ca în fundalul aplicației */
+      'float bm(vec2 p,float a,float o,float w){vec2 k=vec2(cos(a),sin(a));float d=dot(p,k)-o;return exp(-d*d/(w*w));}',
       'void main(){',
-      ' vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y;',
-      ' float T=t*.11;vec2 mm=(m-.5)*vec2(r.x/r.y,1.);',
-      ' p+=.06*normalize(p-mm+1e-4)*exp(-3.*length(p-mm));',
-      ' vec2 sp=p*.85;float e=.01;',
-      ' float h0=H(sp,T),hx=H(sp+vec2(e,0.),T),hy=H(sp+vec2(0.,e),T);',
-      ' vec3 N=normalize(vec3((h0-hx)/e*.16,(h0-hy)/e*.16,1.));',
-      ' vec3 R=reflect(vec3(0.,0.,-1.),N);',
-      ' float s=R.y*.5+.5;',
-      ' float band=pow(abs(sin(s*5.+R.x*1.6+T*.6)),10.);',
-      ' float soft=smoothstep(.2,1.,s);',
-      ' vec3 hi=mix(vec3(.86,.89,.94),tint,amt);',
-      ' vec3 base=mix(vec3(.42,.45,.5),tint*.55,amt*.8);',
-      ' vec3 c=mix(vec3(.03,.032,.037),base,soft*.75);',
-      ' c+=hi*band*.95;',
-      ' c+=mix(vec3(.45,.52,.62),tint,amt)*pow(max(R.x,0.),4.)*.45;',
-      ' float d=length((uv-.5)*vec2(r.x/r.y,1.)*vec2(.9,1.25));',
-      ' c*=mix(1.,mix(.28,1.,smoothstep(.1,.7,d)),vig);',
+      ' vec2 uv=gl_FragCoord.xy/r;float as=r.x/r.y;vec2 p=vec2(uv.x*as,uv.y);float T=t;',
+      ' vec2 mm=vec2(m.x*as,m.y);',
+      ' vec3 c=mix(vec3(.010,.010,.014),vec3(.040,.040,.052),uv.y);',
+      ' vec3 blu=vec3(.25,.36,1.),lav=vec3(.62,.54,1.),vio=vec3(.58,.36,1.),warm=vec3(1.,.40,.22);',
+      ' vec3 A=mix(blu,tint,amt),B=mix(lav,tint*1.15,amt),C=mix(vio,tint*.85,amt);',
+      /* lumina lichidă: zgomot deformat de el însuși, curge încet și se înclină spre mouse */
+      ' vec2 w=p+.08*normalize(p-mm+1e-4)*exp(-3.*length(p-mm));',
+      ' vec2 q=vec2(fb(w*1.3+T*.035),fb(w*1.3+vec2(5.2,1.3)-T*.03));',
+      ' float lq=fb(w*1.1+2.4*q+vec2(T*.02,-T*.025));',
+      ' float fl=pow(smoothstep(.35,.95,lq),2.2);',
+      ' c+=mix(C,A,q.x)*fl*.55;',
+      ' float ed=smoothstep(.02,0.,abs(lq-.62));c+=B*ed*.12;',
+      /* fasciculele pe diagonală, cu o pâlpâire fină */
+      ' float nn=n(p*3.+vec2(T*.05,-T*.04));',
+      ' float m1=smoothstep(1.3,0.,length(uv-vec2(.85,.9))),m2=smoothstep(1.3,0.,length(uv-vec2(.1,.1)));',
+      ' c+=A*bm(p,-.62,.62+.10*sin(T*.11),.07+.025*nn)*.30*m1;',
+      ' c+=B*bm(p,-.62,.84+.08*sin(T*.09+1.7),.03)*.26*m1;',
+      ' c+=C*bm(p,-.58,1.15+.12*cos(T*.07),.13)*.16*m2;',
+      ' c+=A*bm(p,.55,.95+.06*sin(T*.13+3.),.05)*.12*m2;',
+      /* sus, la nume: un fascicul cald (FPGA) lângă cele reci (Bonix) */
+      ' c+=warm*bm(p,-.6,.30+.05*sin(T*.1),.045+.015*nn)*.20*m2*vig;',
+      ' c+=warm*exp(-pow(length((uv-vec2(.12,.05))*vec2(1.,1.4)),2.)/.08)*.10*vig;',
+      /* aura de sus care respiră + lumina de sub mouse */
+      ' float au=exp(-pow(length((uv-vec2(.72,1.05))*vec2(1.,1.6)),2.)/.2);',
+      ' c+=mix(C,A,.5+.5*sin(T*.2))*au*(.16+.04*sin(T*.35));',
+      ' c+=B*.05*exp(-5.*length(p-mm));',
+      ' float d=length((uv-.5)*vec2(as,1.)*vec2(.9,1.25));',
+      ' c*=mix(1.,mix(.55,1.,smoothstep(.9,.2,d)),vig);',
       ' c*=1.-dark;',
-      ' c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.02;',
+      ' c=c/(1.+c*.35);',
+      ' c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.018;',
       ' gl_FragColor=vec4(c,1.);}'
     ].join('\n');
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
@@ -213,11 +225,11 @@
 
     /* fundalul urmează secțiunea: culoarea proiectului colorează lumina cromului, capitolele sunt mai întunecate
        (textul trebuie să se citească), iar trecerea dintre secțiuni e un fade lin. */
-    var NEUTRAL = [.86, .89, .94];
+    var NEUTRAL = [.62, .54, 1.];
     function rgb(el) { var q = el.style.getPropertyValue('--c').trim().split(/\s+/).map(Number); return [q[0] / 255, q[1] / 255, q[2] / 255]; }
     var stops = $$('[data-stop]').map(function (el) {
       var isHero = el.classList.contains('hero'), colored = !!el.style.getPropertyValue('--c');
-      return { el: el, tint: colored ? rgb(el) : NEUTRAL, amt: colored ? .8 : 0, dark: isHero ? 0 : (colored ? .3 : .42), vig: isHero ? 1 : 0 };
+      return { el: el, tint: colored ? rgb(el) : NEUTRAL, amt: colored ? .85 : 0, dark: isHero ? 0 : (colored ? .12 : .3), vig: isHero ? 1 : 0 };
     });
     var cur = { tint: NEUTRAL.slice(), amt: 0, dark: 0, vig: 1 };
     function target() {

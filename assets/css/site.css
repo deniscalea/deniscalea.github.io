@@ -101,7 +101,7 @@ svg path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: 
 .hero-in { width: 100%; max-width: var(--max); margin: 0 auto; display: flex; flex-direction: column; align-items: center; padding-bottom: 40px; }
 .name { margin: clamp(22px, 3.6vh, 36px) 0 0; font-weight: 640; letter-spacing: -.065em; line-height: 1; white-space: nowrap; font-size: 11vw; }
 .name-row { display: inline-block; padding: .14em .05em .1em; margin: -.14em -.05em -.1em; }
-.name-w { display: inline-block; padding: .14em 0 .08em; margin: -.14em 0 -.08em;
+.name-w { display: inline-block; padding: .14em .1em .08em .03em; margin: -.14em -.1em -.08em -.03em;
   background: linear-gradient(100deg, #8f949c 0%, #f4f5f7 22%, #ffffff 34%, #b8bdc4 50%, #f2f3f5 66%, #9aa0a8 100%) 0 0 / 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 9s linear infinite; }
 @keyframes shine { to { background-position: -220% 0; } }
@@ -152,6 +152,8 @@ svg path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: 
 .fig-img .fig-main { position: absolute; inset: 6% 5% auto; width: 90%; height: auto; transition: transform 1.2s var(--ease); }
 .fig-img .fig-inset { position: absolute; right: 5%; bottom: 8%; width: 50%; height: auto; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .65); }
 .card:hover .fig-img .fig-main { transform: scale(1.04); }
+.fig-img .fig-board { inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scale(.96); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .55)); }
+.card:hover .fig-img .fig-board { transform: scale(1) translateY(-1%); }
 
 .points { display: grid; gap: 10px; }
 .points li { position: relative; padding-left: 22px; color: var(--soft); font-size: .95rem; line-height: 1.45; }
@@ -201,6 +203,7 @@ svg path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: 
   .card-fig { min-height: 0; aspect-ratio: 4 / 3.4; order: -1; }
 }
 @media (max-width: 640px) {
+  .fig-img .fig-board, .card:hover .fig-img .fig-board { transform: scale(.86) translateY(8%); }
   .fig-gallery { padding: 40px 3% 20px; }
   .gal { gap: 3%; }
   .gal .phone { flex-basis: 31%; }

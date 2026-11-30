@@ -12,6 +12,9 @@ Site personal CV/portofoliu al lui Denis-Alexandru Călin (CTI, UTCN, anul 2), s
 ## v12 (publicat 30 nov): site-ul = CV-ul, o singură pagină
 - Cererea lui Denis: totul pe o pagină, puțin text la fiecare. `index.html` = hero → Proiecte (Bonix: 3 poze cu ramă de iPhone în `.fig-gallery` + 3–4 rânduri de explicație și `.points`; FPGA: explicație scurtă + buton „Codul pe GitHub”) → Studii (`.cv-card`: UTCN, ce folosesc, limbi) → contact.
 - Scoase: bento-ul „Pe scurt”, ora din Cluj, cifrele care se numără, căsuțele cu statistici și butoanele „Studiul de caz”. Paginile `proiecte/*.html` există încă, dar nu mai au link de pe pagina principală. Nu readuce bento-ul sau ora.
+- Fundalul (`metal()` în `site.js`) e acum „fascicule de lumină” ca în aplicația Bonix: cărbune, lumină lichidă lavandă/albastră, fascicule pe diagonală, sus un fascicul cald (FPGA). Bonix are culoarea lavandă a aplicației (`--c: 140 122 255`, nu mai e verde), FPGA rămâne `255 96 64`.
+- Poza FPGA = `assets/img/nexys.webp`: placa Nexys A7 desenată în cod în `art/nexys.html` (CSS 3D + SVG, fără logo-uri Digilent/Xilinx; afișajul arată U1 r3 0247). Randare: Edge headless cu `--default-background-color=00000000` → PNG transparent, apoi Pillow decupează și scrie WebP 1600×1200 cu transparență (nu trece prin `to-webp.html`, care ar face-o gri).
+- Numele din hero: `.name-w` are padding lateral, altfel `background-clip: text` taie „s”-ul.
 - Copii de siguranță pentru v11: `_capturi/v13/index.v11.html`, `site.v11.css`, `site.v11.js`.
 
 ## v11 (publicat 30 nov, împreună cu v12): ramă iPhone 18 Pro + capturi BONX v1.3
