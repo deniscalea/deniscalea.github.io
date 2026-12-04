@@ -60,3 +60,7 @@ Ce trebuie atins (pentru Claude sau dacă o faci de mână):
 ## Publicare
 Live: https://deniscalea.github.io (GitHub Pages, repo `deniscalea/deniscalea.github.io`, branch `main`). Orice `git push` pe main republică site-ul în 1–2 minute, așa că se face doar cu OK-ul lui Denis. Nu urca `assets/Denis_Calin_CV.pdf` (are telefonul).
 Vezi `PUBLICARE.md`. Deploy-ul public și cumpărarea domeniului le face Denis (sau doar cu OK-ul lui).
+
+## v13 (4 dec): cardul 03 „Site-uri pentru afaceri locale”
+- În `.stack`, după FPGA: `#site-uri` (`--c: 236 176 110`) cu lista `.sites` (CaffeTera, KROM, Căsuța de Zahăr → https://deniscalea.github.io/demo/…) și figura `.fig-sites`: trei ferestre de browser în evantai (`assets/img/demo-*.webp`, 1200×750). Hover pe un rând din listă aduce fereastra lui în față (`:has`). Textele EN: cheile `w.*` din `site.js`.
+- Site-urile stau în repo-ul `deniscalea/demo` (folderul local `../demo-github`, copiat din `../demo-*` fără `_backup`, `capturi`, `src`).
