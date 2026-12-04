@@ -235,7 +235,7 @@ svg path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: 
   .gal { gap: 3%; }
   .gal .phone { flex-basis: 31%; }
   .fig-sites { align-items: flex-end; padding-bottom: 5%; }
-  .wins { width: 90%; margin-top: 0; }
+  .wins { width: 80%; margin-top: 0; }
   .fig-sites figcaption { right: 16px; }
   .win-bar { height: 18px; padding: 0 7px; gap: 4px; }
   .win-bar i { width: 5px; height: 5px; }
