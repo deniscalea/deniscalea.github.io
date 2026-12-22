@@ -1,5 +1,6 @@
 // Mâna personajului, mărită: ține telefonul, iar degetul mare derulează. E făcută aici, din forme topite una în alta (fără model descărcat).
 import * as THREE from 'three';
+import { USOR } from './usor.js';
 import { phone, fleece, mat } from './obiecte.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, sst = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -30,7 +31,7 @@ const dMana = (x, y, z) => smin(dRest(x, y, z), dMare(x, y, z), .26);
 const dTel = (x, y, z) => { const a = Math.abs(x) - .48, b = Math.abs(y) - 1, c = Math.abs(z) - .068; return Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) + Math.min(Math.max(a, b, c), 0); };
 
 function forma() { // „surface nets": o plasă netedă pe suprafața formei
-  const s = .021, O = [-.92, -2.02, -.68], n = [92, 120, 58], N = (n[0] + 1) * (n[1] + 1) * (n[2] + 1), F = new Float32Array(N), I = new Int32Array(N).fill(-1), sx = 1, sy = n[0] + 1, sz = sy * (n[1] + 1);
+  const s = USOR ? .034 : .021, O = [-.92, -2.02, -.68], n = [92, 120, 58].map(v => Math.ceil(v * .021 / s)), N = (n[0] + 1) * (n[1] + 1) * (n[2] + 1), F = new Float32Array(N), I = new Int32Array(N).fill(-1), sx = 1, sy = n[0] + 1, sz = sy * (n[1] + 1);
   // pe cuburi de 4: unde suprafața e departe, nu mai calculez punct cu punct
   for (let K = 0; K <= n[2]; K += 4) for (let Y = 0; Y <= n[1]; Y += 4) for (let X = 0; X <= n[0]; X += 4) { const c = dMana(O[0] + (X + 1.5) * s, O[1] + (Y + 1.5) * s, O[2] + (K + 1.5) * s), gol = Math.abs(c) > s * 4.5;
     for (let k = K; k < K + 4 && k <= n[2]; k++) for (let j = Y; j < Y + 4 && j <= n[1]; j++) for (let l = X; l < X + 4 && l <= n[0]; l++) F[l + j * sy + k * sz] = gol ? c : dMana(O[0] + l * s, O[1] + j * s, O[2] + k * s); }

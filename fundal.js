@@ -4,7 +4,7 @@
 // 0 mătase · 1 cafea învârtită · 2 oțel pliat · 3 glazură cu bule · 4 perdele de auroră
 import * as THREE from 'three';
 const VS = `varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }`;
-export function fundal(U, NOBJ, DEP) {
+export function fundal(U, NOBJ, DEP, USOR) {
   Object.assign(U, { uMA: { value: 0 }, uMB: { value: 0 }, tA: { value: null }, tB: { value: null }, rA: { value: null }, rB: { value: null }, tF: { value: null }, uMo: { value: new THREE.Vector3() }, uMv: { value: new THREE.Vector2() }, uRip: { value: new THREE.Vector4(0, 0, -99, 0) }, uPx: { value: new THREE.Vector2(1, 1) }, tM: { value: null }, uRez: { value: new THREE.Vector2(1, 1) }, uUm: { value: new THREE.Vector2() }, tP: { value: null }, uPr: { value: new THREE.Vector4(0, 0, 1, 1) }, uPk: { value: 0 } });
   // unde cade textul pe pânză: tras puțin de mouse și legănat de valuri
   const TXT = `uniform sampler2D tA,tB; uniform vec2 uMv; uniform vec3 uMo; uniform float uMix;
@@ -34,7 +34,7 @@ export function fundal(U, NOBJ, DEP) {
     vec2 pq=abs(pl(p0)-uPr.xy)-uPr.zw; h+=uPk*.14*(1.-smoothstep(-.12,.06,max(pq.x,pq.y)));
     gl_FragColor=vec4(h+sin(m*3.1416)*.3,fb(p*.22+vec2(uTime*.03,-uTime*.02)),fb(p*.55+vec2(-uTime*.09,uTime*.03)),b.y); }` });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), field), sc = new THREE.Scene(), ca = new THREE.Camera(); quad.frustumCulled = false; sc.add(quad);
-  let rt;
+  let rt; const UMB = USOR ? 6 : 14; // câte probe are umbra
   const PETE = `vec2 as=vec2(uSize.x/uSize.y,1.), w=(u-.5)*as; float un=(f.g-.5)*.55;
     float pa=exp(-pow(length((w-vec2(-.42*as.x+.10*sin(uTime*.09),.16+.08*cos(uTime*.07)))*vec2(.85,1.15))+un,2.)*5.5), pb=exp(-pow(length((w-vec2(.36*as.x+.09*cos(uTime*.08),-.12+.09*sin(uTime*.06)))*vec2(.8,1.1))-un,2.)*4.6);
     vec3 pata=c1*pa+c3*pb;`;
@@ -57,7 +57,7 @@ export function fundal(U, NOBJ, DEP) {
     // poza obiectului atins, imprimată pe pânză
     if(uPk>.003){ vec2 pp=pl(vP.xy)-uPr.xy,q=abs(pp)-uPr.zw+.16; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.16,a=(1.-smoothstep(-.012,.012,d))*uPk; vec3 im=texture2D(tP,pp/(2.*uPr.zw)+.5).rgb; im=im*(.45+.6*umb)+vec3(1.)*fir*.10; o*=1.-.6*uPk*(1.-smoothstep(0.,.5,d)); o=mix(o,im,a*(1.-mt)); o+=vec3(.5,.5,.55)*smoothstep(.02,.0,abs(d))*uPk*.22; }
     // umbrele adevărate ale obiectelor: silueta lor, mutată și înmuiată
-    vec2 su=gl_FragCoord.xy/uRez-uUm; float sh=0.; for(int i=0;i<14;i++){ float n=float(i),a=n*2.4,rr=sqrt((n+.5)/14.); sh+=1.-texture2D(tM,su+vec2(cos(a),sin(a))*rr*abs(uUm)*vec2(.42,.3)).r; } sh/=14.;
+    vec2 su=gl_FragCoord.xy/uRez-uUm; float sh=0.; for(int i=0;i<${UMB};i++){ float n=float(i),a=n*2.4,rr=sqrt((n+.5)/${UMB}.); sh+=1.-texture2D(tM,su+vec2(cos(a),sin(a))*rr*abs(uUm)*vec2(.42,.3)).r; } sh/=${UMB}.;
     o*=1.-sh*.72; o+=uFlash*c1*.06; vec2 k=abs(u-.5)*2.; o*=1.-.55*pow(max(k.x,k.y),9.);
     o+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)*.0028;
     gl_FragColor=vec4(max(o,0.),1.);
@@ -74,15 +74,15 @@ export function fundal(U, NOBJ, DEP) {
     gl_FragColor=vec4(o,1.);
 #include <colorspace_fragment>
   }` });
-  // umflătura literelor: textul micșorat și mediat de trei ori pe două raze (seamănă cu o ceață Gauss, fără trepte)
-  const relief = (c, w) => { const W = 640, H = Math.round(W * c.height / c.width), k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, W, H); const px = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = px[i * 4] / 255;
-    const med = (s, r) => { let p = s; for (let n = 0; n < 3; n++) for (const [L, M, dl, dm] of [[W, H, 1, W], [H, W, W, 1]]) { const o = new Float32Array(W * H); for (let j = 0; j < M; j++) { let t = 0; const b = j * dm; for (let i = -r; i <= r; i++) t += p[b + Math.min(L - 1, Math.max(0, i)) * dl]; for (let i = 0; i < L; i++) { o[b + i * dl] = t / (2 * r + 1); t += p[b + Math.min(L - 1, i + r + 1) * dl] - p[b + Math.max(0, i - r) * dl]; } } p = o; } return p; };
-    const u = W / w, f = med(a, Math.max(1, Math.round(.035 * u))), g = med(a, Math.max(1, Math.round(.075 * u))), d = new Uint16Array(W * H * 2), hf = THREE.DataUtils.toHalfFloat; for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const s = y * W + i, q = ((H - 1 - y) * W + i) * 2; d[q] = hf(f[s] * .45 + g[s] * .55); d[q + 1] = hf(g[s]); }
-    const t = new THREE.DataTexture(d, W, H, THREE.RGFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+  // umflătura literelor: textul micșorat și înmuiat pe două raze, direct pe placa video (pe procesor îngheța pagina la fiecare cuvânt)
+  const RW = USOR ? 320 : 640, uB = { t: { value: null }, d: { value: new THREE.Vector2() }, s: { value: new THREE.Vector2() }, fin: { value: 0 } }, moale = new THREE.ShaderMaterial({ uniforms: uB, depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader: `precision highp float; varying vec2 vU; uniform sampler2D t; uniform vec2 d,s; uniform float fin;
+  void main(){ float a=0.,b=0.,w=0.; for(int i=-9;i<=9;i++){ float x=float(i)*.3,g=exp(-.5*x*x); w+=g; a+=g*texture2D(t,vU+d*x*s.x).r; vec4 q=texture2D(t,vU+d*x*s.y); b+=g*(fin>.5?q.g:q.r); } a/=w; b/=w; gl_FragColor=vec4(fin>.5?a*.45+b*.55:a,b,0.,1.); }` });
+  const tinta = (w, h) => { const r = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }); r.texture.minFilter = r.texture.magFilter = THREE.LinearFilter; return r; };
+  const relief = h => { const H = Math.round(RW * h), a = tinta(RW, H), b = tinta(RW, H); return { texture: b.texture, dispose() { a.dispose(); b.dispose(); }, fa(R, tex, w) { const u = RW / w; uB.s.value.set(Math.max(1.4, .038 * u), Math.max(2.4, .08 * u)); quad.material = moale; uB.t.value = tex; uB.d.value.set(1 / RW, 0); uB.fin.value = 0; R.setRenderTarget(a); R.render(sc, ca); uB.t.value = a.texture; uB.d.value.set(0, 1 / H); uB.fin.value = 1; R.setRenderTarget(b); R.render(sc, ca); R.setRenderTarget(null); quad.material = field; } }; };
   return {
     relief,
     surf, perete,
-    size(w, h, mobile) { rt?.dispose(); const W = mobile ? 512 : 1280, H = Math.round(W * h / w); rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false }); rt.texture.minFilter = rt.texture.magFilter = THREE.LinearFilter; U.tF.value = null; U.uPx.value.set(1 / W, 1 / H); },
+    size(w, h, mobile) { rt?.dispose(); const W = USOR ? (mobile ? 352 : 640) : 1280, H = Math.round(W * h / w); rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false }); rt.texture.minFilter = rt.texture.magFilter = THREE.LinearFilter; U.tF.value = null; U.uPx.value.set(1 / W, 1 / H); },
     draw(R) { U.tF.value = null; R.setRenderTarget(rt); R.render(sc, ca); R.setRenderTarget(null); U.tF.value = rt.texture; },
   };
 }

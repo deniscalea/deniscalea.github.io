@@ -7,7 +7,7 @@ const L = 1200, H = 750;
 const rot = (k, im, x, y, w, h, r, a = 0, b = 0) => { k.save(); k.translate(x, y); k.rotate(a); k.shadowColor = '#000c'; k.shadowBlur = 40; k.shadowOffsetY = 18; k.fillStyle = '#15161a'; k.beginPath(); k.roundRect(-w / 2 - b, -h / 2 - b, w + 2 * b, h + 2 * b, r + b); k.fill(); k.shadowColor = 'transparent'; k.beginPath(); k.roundRect(-w / 2, -h / 2, w, h, r); k.clip(); const s = Math.max(w / im.width, h / im.height); k.drawImage(im, -im.width * s / 2, -h / 2, im.width * s, im.height * s); k.restore(); };
 const FA = {
   async sites(k, l, d) { const p = await Promise.all(d.sites.slice(0, 3).map(poza)); rot(k, p[1], 215, 340, 560, 350, 20, -.06); rot(k, p[2], 985, 340, 560, 350, 20, .06); k.fillStyle = '#0006'; k.fillRect(0, 0, L, H); rot(k, p[0], 600, 375, 800, 500, 24); },
-  async apps(k, l, d) { k.drawImage(await d.foto('bon', l), 0, 0, L, H); },
+  async apps(k, l, d) { k.drawImage(await poza(`img/foto-bon-${l}.webp`), 0, 0, L, H); },
   async cvs(k, l, d) { const p = await poza(d.cvs); rot(k, p, 600, 560, 760, 760 * p.height / p.width, 6, -.02); },
 };
 const gata = {};

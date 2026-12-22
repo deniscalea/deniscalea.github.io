@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#1d1d20;color:var(--ink);font:500 16px/1.4 Gabarito,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:default}
+#c{position:fixed;inset:0 0 auto;width:100%;height:100%;touch-action:none;cursor:default}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 h2,p,dl,dd{margin:0}
@@ -96,7 +96,7 @@ html.pag header{background:linear-gradient(#1d1d20 72%,#1d1d2000)}
 .tel canvas{width:100%;height:auto;border-radius:clamp(14px,2.6vw,34px);border:clamp(3px,.6vw,7px) solid #17181d;box-shadow:0 0 0 1.5px #6d707a,0 26px 50px #000b}
 .tel.n3 figure:nth-child(2){margin-top:46px}
 .foto{display:grid;gap:26px;grid-template-columns:repeat(2,1fr)}.foto figure:nth-child(3),.foto.n1 figure{grid-column:1/-1}
-.foto canvas{width:100%;height:auto;border-radius:16px;background:#08080b}
+.foto img{width:100%;height:auto;border-radius:16px;background:#08080b}
 .desen{overflow-x:auto}.desen svg{display:block;width:100%;min-width:760px;font-family:inherit}
 .desen rect{fill:#191b21;stroke:#ffffff2e;stroke-width:1.5}.desen text{fill:var(--ink);font-size:17px;font-weight:750;text-anchor:middle}.desen .s{fill:#a9aebb;font-size:14px;font-weight:550}.desen text.e{fill:#ffcf8a;font-size:14px;font-weight:650}
 .desen path{fill:none;stroke:#8b909d;stroke-width:2}.desen marker path{fill:#8b909d;stroke:none}
@@ -111,8 +111,8 @@ pre.cutie{margin:0;font:500 16px/1.6 ui-monospace,Consolas,monospace;overflow-x:
 @media(max-width:999px){#bara{top:var(--top);left:var(--gut);right:var(--gut);height:4px;transform:none;border-radius:4px;background:#3a3c44}#bara canvas,#bara div{display:none}#bara::after{content:"";width:100%;border-radius:4px;background:var(--orange);transform-origin:0 0;transform:scaleX(var(--cat,0))}}
 @media(max-width:760px){.txt{font-size:17px}.foaie section:not(.etapa){gap:20px;padding:52px 0}.cutie{border-radius:24px;border-width:4px}.foto{grid-template-columns:1fr}.tel.n3{flex-wrap:wrap}.tel.n3 figure{flex-basis:44%}.tel.n3 figure:nth-child(2){margin-top:0}.tel figcaption{font-size:14.5px}pre.cutie{font-size:13px}.etapa.tur{height:420vh}}
 html.pag.citind #chips{display:none}
-.mare{margin:0;width:100%;display:grid;gap:16px}.mare canvas{width:100%;height:auto;border-radius:30px;border:5px solid #0000;background:linear-gradient(#8f929c,#34363d 45%,#5d606a) border-box}.mare figcaption{font-weight:650;color:var(--soft)}
-@media(max-width:760px){.mare canvas{border-radius:22px;border-width:4px}}
+.mare{margin:0;width:100%;display:grid;gap:16px}.mare img{width:100%;height:auto;border-radius:30px;border:5px solid #0000;background:linear-gradient(#8f929c,#34363d 45%,#5d606a) border-box}.mare figcaption{font-weight:650;color:var(--soft)}
+@media(max-width:760px){.mare img{border-radius:22px;border-width:4px}}
 .foaie section:not(.etapa){grid-template-columns:minmax(0,1fr)}
 .foaie section>*{min-width:0}
 @media(max-width:999px){html.pag.citind header{background:#1d1d20}}

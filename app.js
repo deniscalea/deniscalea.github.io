@@ -7,14 +7,16 @@ import { mana } from './mana.js';
 import { personaj, incarca } from './personaj.js';
 import { afis as afise } from './afise.js';
 import { are, pagina, fermoar } from './pagini.js';
-import { foto } from './foto3d.js';
 import { placa } from './placa.js';
+import { USOR } from './usor.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let lang = 'ro'; try { lang = localStorage.lang === 'en' ? 'en' : 'ro'; } catch { }
 const t = k => T[lang][k] ?? k;
+
+let VH = innerHeight, raport = Math.min(devicePixelRatio, USOR ? 1.6 : 1.75);
 
 /* ───── scena ───── */
 let R;
@@ -23,7 +25,7 @@ catch { const n = $('#nogl'); n.hidden = false; n.innerHTML = SITEURI.map(s => `
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .92;
 const S = new THREE.Scene(), DIST = 20, cam = new THREE.PerspectiveCamera(2 * Math.atan(5 / DIST) * 180 / Math.PI, 1, 1, 60); cam.position.z = DIST;
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .24;
-const sun = new THREE.DirectionalLight('#dfe8ff', 1.75); sun.position.set(-4, 8, 10); S.add(sun); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 1, far: 30 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 2;
+const sun = new THREE.DirectionalLight('#dfe8ff', 1.75); sun.position.set(-4, 8, 10); S.add(sun); R.shadowMap.enabled = true; R.shadowMap.type = USOR ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = !USOR; sun.castShadow = true; sun.shadow.mapSize.setScalar(USOR ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 1, far: 30 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 2;
 const glow = new THREE.PointLight('#c9cede', 8, 14, 1.6); S.add(glow);
 
 /* ───── cutia: pânza din spate, pereții, rama ───── */
@@ -33,15 +35,15 @@ const U = {
   c1: { value: new THREE.Color(HOME[0]) }, c2: { value: new THREE.Color(HOME[1]) }, c3: { value: new THREE.Color(HOME[2]) },
   uObj: { value: Array.from({ length: NOBJ }, () => new THREE.Vector4(0, 0, 1, 0)) }, uSize: { value: new THREE.Vector2(1, 1) },
 };
-const FN = fundal(U, NOBJ, DEP), rama = new THREE.MeshPhysicalMaterial({ color: '#8b8d95', metalness: .9, roughness: .34, envMapIntensity: 1.6 });
+const FN = fundal(U, NOBJ, DEP, USOR), rama = new THREE.MeshPhysicalMaterial({ color: '#8b8d95', metalness: .9, roughness: .34, envMapIntensity: 1.6 });
 
 let masca, W, H, pxw, room, mobile, words = '', tc = [], shown = 0;
 const roomG = new THREE.Group(); S.add(roomG);
 function rr(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; }
 
 function build() {
-  const vw = innerWidth, vh = innerHeight; mobile = vw < 760; cam.aspect = vw / vh; cam.updateProjectionMatrix();
-  R.setPixelRatio(Math.min(devicePixelRatio, mobile ? 2 : 1.75)); R.setSize(vw, vh, false);
+  const vw = innerWidth, vh = VH = innerHeight; mobile = vw < 760; cam.aspect = vw / vh; cam.updateProjectionMatrix();
+  R.setPixelRatio(raport); R.setSize(vw, vh, false); R.domElement.style.height = vh + 'px';
   H = 10; W = 10 * vw / vh; pxw = 10 / vh;
   const g = clamp(vw * .024, 14, 36), top = mobile ? 60 : 64, bot = mobile ? 148 : 104;
   room = { w: (vw - 2 * g) * pxw, h: (vh - top - bot) * pxw, y: (bot - top) / 2 * pxw };
@@ -52,8 +54,8 @@ function build() {
   const bk = new THREE.Mesh(new THREE.ShapeGeometry(shape, 20), FN.surf); bk.position.z = -DEP; roomG.add(bk);
   const lip = rr(room.w + .17, room.h + .17, rad + .085); lip.holes.push(new THREE.Path(pts.slice().reverse())); roomG.add(new THREE.Mesh(new THREE.ExtrudeGeometry(lip, { depth: .03, bevelSize: .03, bevelThickness: .04, bevelSegments: 5, curveSegments: 20 }), rama));
   U.uSize.value.set(room.w, room.h); FN.size(room.w, room.h, mobile);
-  tc.forEach(c => { c.tex.dispose(); c.rel?.dispose(); }); tc = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = mobile ? 1024 : 2048; c.height = Math.round(c.width * room.h / room.w); const x = new THREE.CanvasTexture(c); x.generateMipmaps = false; x.minFilter = x.magFilter = THREE.LinearFilter; return { c, tex: x }; }); U.tA.value = tc[0].tex; U.tB.value = tc[1].tex; tc.forEach(c => c.rel = FN.relief(c.c, room.w)); U.rA.value = tc[0].rel; U.rB.value = tc[1].rel;
-  masca?.dispose(); masca = new THREE.WebGLRenderTarget(mobile ? 300 : 640, Math.round((mobile ? 300 : 640) * vh / vw)); U.tM.value = masca.texture; R.getDrawingBufferSize(U.uRez.value); U.uUm.value.set(.34 / W, -.5 / H);
+  tc.forEach(c => { c.tex.dispose(); c.rel?.dispose(); }); tc = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = USOR ? 1024 : 2048; c.height = Math.round(c.width * room.h / room.w); const x = new THREE.CanvasTexture(c); x.generateMipmaps = false; x.minFilter = x.magFilter = THREE.LinearFilter; return { c, tex: x, rel: FN.relief(c.height / c.width) }; }); U.tA.value = tc[0].tex; U.tB.value = tc[1].tex; U.rA.value = tc[0].rel.texture; U.rB.value = tc[1].rel.texture; tc.forEach(c => { const k = c.c.getContext('2d'); k.fillRect(0, 0, c.c.width, c.c.height); c.tex.needsUpdate = true; c.rel.fa(R, c.tex, room.w); });
+  masca?.dispose(); masca = new THREE.WebGLRenderTarget(USOR ? 200 : 640, Math.round((USOR ? 200 : 640) * vh / vw)); U.tM.value = masca.texture; R.getDrawingBufferSize(U.uRez.value); U.uUm.value.set(.34 / W, -.5 / H);
   words = null; layout(); say();
 }
 
@@ -64,7 +66,7 @@ function write(lines, cy, maxH, maxW, cx = .5) {
   lines = lines.filter(Boolean); const key = lines + '|' + cy + W + '|' + mod + cx; if (key === words) return; words = key;
   shown ^= 1; const { c, tex } = tc[shown], k = c.getContext('2d'), w = c.width, h = c.height; k.fillStyle = '#000'; k.fillRect(0, 0, w, h); k.fillStyle = k.strokeStyle = '#fff'; k.textAlign = 'center'; k.lineJoin = 'round';
   let fs = h * maxH / Math.max(1, lines.length); const f = () => { k.font = `900 ${fs}px Gabarito`; k.letterSpacing = (fs * .028).toFixed(1) + 'px'; }; f(); fs = Math.min(fs, fs * w * maxW / Math.max(...lines.map(l => k.measureText(l).width), 1)); f(); k.lineWidth = fs * .022;
-  lines.forEach((l, i) => { const x = w * cx, y = h * cy + (i - (lines.length - 1) / 2) * fs * .9 + fs * .34; k.fillText(l, x, y); k.strokeText(l, x, y); }); tex.needsUpdate = true; tc[shown].rel.dispose(); tc[shown].rel = FN.relief(c, room.w); U.rA.value = tc[shown ^ 1].rel; U.rB.value = tc[shown].rel;
+  lines.forEach((l, i) => { const x = w * cx, y = h * cy + (i - (lines.length - 1) / 2) * fs * .9 + fs * .34; k.fillText(l, x, y); k.strokeText(l, x, y); }); tex.needsUpdate = true; tc[shown].rel.fa(R, tex, room.w); U.rA.value = tc[shown ^ 1].rel.texture; U.rB.value = tc[shown].rel.texture;
   U.uMA.value = U.uMB.value; U.uMB.value = mod; U.tA.value = tc[shown ^ 1].tex; U.tB.value = tex; U.uMix.value = calm ? 1 : 0;
 }
 const splat = (x, y, f) => { const k = (DIST + DEP) / DIST; if (!calm) U.uRip.value.set(x * k, (y - room.y) * k, time, clamp(f, -1.2, 1.2)); }; // un val rotund din locul apăsat
@@ -79,6 +81,8 @@ const objs = defs.map(([id, mesh, s], i) => {
   return { id, g, mesh, base: s, b, p: new THREE.Vector3(), v: new THREE.Vector3(), h: new THREE.Vector3(), r: new THREE.Vector3(), rv: new THREE.Vector3(), rh: new THREE.Vector3(), s, sh: s, i, wait: .25 + i * .16 };
 });
 let hover = null, drag = null, view = 'home';
+const usureaza = g => { if (USOR) g.traverse(o => { const m = o.material; if (m?.isMeshPhysicalMaterial && !m.userData.usor) { m.userData.usor = 1; if (m.roughness > .3) m.clearcoat = 0; if (m.sheen) { m.sheen = 0; } } }); return g; };
+objs.forEach(o => usureaza(o.g));
 const POS = { about: [.1, .7], contact: [.9, .76], sites: [.33, .23], apps: [.63, .24], hw: [.5, -.9], cvs: [.89, .27] };
 const POSM = { about: [.24, .86], contact: [.76, .88], sites: [.29, .3], apps: [.76, .32], hw: [.5, -.9], cvs: [.52, .165] };
 const at = (x, y, z = .7) => { const f = (DIST - z) / DIST; return [(x - .5) * room.w * f, (room.y + (y - .5) * room.h) * f, z]; };
@@ -116,7 +120,7 @@ function mkCard(d) {
 #include <colorspace_fragment>
       }` }));
   }
-  const c = { d, m, u, s: 1, fit() { this.s = d.gen === 'telefon' ? (mobile ? room.h * .36 : Math.min(room.h * .64, room.w * .36)) / 2.05 : d.gen ? (mobile ? Math.min(room.w * .78 / 3.3, room.h * .31 / 2.4) : Math.min(room.w * .43 / 3.3, room.h * .6 / 2.5)) : d.par ? room.h * (mobile ? .56 : .6) / 1.98 : Math.min(room.w * (mobile ? .8 : .44) / 1.6, room.h * .56); } }; gal.add(m); m.visible = false; return c;
+  const c = { d, m, u, s: 1, fit() { this.s = d.gen === 'telefon' ? (mobile ? room.h * .36 : Math.min(room.h * .64, room.w * .36)) / 2.05 : d.gen ? (mobile ? Math.min(room.w * .78 / 3.3, room.h * .31 / 2.4) : Math.min(room.w * .43 / 3.3, room.h * .6 / 2.5)) : d.par ? room.h * (mobile ? .56 : .6) / 1.98 : Math.min(room.w * (mobile ? .8 : .44) / 1.6, room.h * .56); } }; gal.add(usureaza(m)); m.visible = false; return c;
 }
 const ECRANE = APLICATII.flatMap(a => (a.ecrane || []).map(e => ({ ...e, par: a.id, tip: a.tip, app: a.nume, culori: e.culori || a.culori, mod: a.mod })));
 [...SITEURI, ...APLICATII, ...ECRANE].forEach(d => cards.push(mkCard(d)));
@@ -211,7 +215,7 @@ function go(v) { if (v === 'cvs') return window.open(cvUrl(), '_blank', 'noopene
 function where() { const h = location.hash.slice(1); app = EC.includes(h) ? h : null; return app ? 'scr' : Object.keys(HASH).find(k => HASH[k] === h) || 'home'; }
 function route() {
   const v = where(); if (v === view && words !== null) return; view = v; hover = null; J.id++; if (v === 'hw') Object.assign(J, { st: 'IDLE', u: 0, r: 1, best: [NIMIC, NIMIC, NIMIC, NIMIC], log: {}, tinut: 0 });
-  filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui();
+  filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui();
 }
 addEventListener('hashchange', route); const back = () => go(view === 'hw' || view === 'scr' ? 'apps' : 'home'); $('#back').onclick = back; $('#brand').onclick = e => { e.preventDefault(); go('home'); };
 $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.lang = lang; } catch { } if (are(app) || view === 'hw') foaie(1); arat = null; if (list.length || view === 'home') say(); ui(); });
@@ -219,7 +223,7 @@ $('#copy').onclick = async e => { try { await navigator.clipboard.writeText('den
 
 /* ───── mouse, deget, taste ───── */
 const P = { x: 0, y: 0, on: 0, lx: 0, ly: 0, d: null }, cv = $('#c'), ray = new THREE.Raycaster();
-const toW = e => [(e.clientX / innerWidth - .5) * W, (.5 - (e.clientY - sy) / innerHeight) * H];
+const toW = e => [(e.clientX / innerWidth - .5) * W, (.5 - (e.clientY - sy) / VH) * H];
 function pick(x, y) { ray.setFromCamera(new THREE.Vector2(x / W * 2, y / H * 2), cam); let b = null, bd = 1e9; for (const o of objs) { const hit = ray.intersectObject(o.g, true)[0]; if (hit && hit.distance < bd) { bd = hit.distance; b = o; } } return b; }
 function butonul(x, y) { ray.setFromCamera(new THREE.Vector2(x / W * 2, y / H * 2), cam); let b = null, m = .16 * objs[4].s; for (const k in brd.but) { brd.but[k].getWorldPosition(q); const d = ray.ray.distanceToPoint(q); if (d < m) { m = d; b = k; } } return b; }
 const onPhone = () => ray.intersectObject(HM.g.children[0], true).length > 0;
@@ -248,41 +252,47 @@ const FO = $('#foaie'), BA = $('#bara'), RAD = document.documentElement; let eta
 const mergi = i => sect[i] && scrollTo({ top: i ? sect[i].offsetTop - (sect[i].classList.contains('etapa') ? 0 : 20) : 0, behavior: calm ? 'auto' : 'smooth' });
 function foaie(pastreaza) {
   const id = view === 'scr' ? app : view === 'hw' ? 'joc' : null, on = !!id && are(id), y = scrollY; FO.textContent = ''; FO.hidden = !on; RAD.classList.toggle('pag', on); BA.classList.remove('on'); sy = 0; RAD.style.setProperty('--sy', '0px'); etape = []; sect = []; bara = null; scrollTo(0, 0); if (!on) return;
-  const poze = {}; FO.append(pagina(id, lang, poze, f => DA.foto(f, lang))); sect = [...FO.querySelectorAll('section')]; etape = sect.filter(s => s.classList.contains('etapa')); bara = fermoar(BA, sect, mergi); if (pastreaza) scrollTo(0, y); if (Object.keys(poze).length) setTimeout(() => FO.contains(Object.values(poze)[0]) && fotografiaza(poze), 900);
+  FO.append(pagina(id, lang)); sect = [...FO.querySelectorAll('section')]; M = null; etape = sect.filter(s => s.classList.contains('etapa')); bara = fermoar(BA, sect, mergi); if (pastreaza) scrollTo(0, y);
 }
 // unde e scena pe pagină și cât s-a citit
+let M = null; new ResizeObserver(() => M = null).observe(FO); // pozițiile capitolelor se măsoară doar când pagina își schimbă forma
 function deruleaza() {
-  if (!sect.length) return; const vh = innerHeight; let y = -vh * 1.2, et = etapa; etape.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= vh) return; y = r.top > 0 ? r.top : Math.min(0, r.bottom - vh); et = i; if (i && view === 'scr') { const k = clamp(Math.round(clamp(-r.top / (r.height - vh), 0, 1) * (list.length - 1)), 0, list.length - 1); if (k !== idx) { HM.glis = calm ? 0 : 1; HM.dir = Math.sign(k - idx); idx = k; if (et === etapa) { say(); ui(); } } } });
+  if (!sect.length) return; const vh = VH, Y = scrollY; if (!M) { M = { s: sect.map(s => { const r = s.getBoundingClientRect(); return [r.top + Y, r.height]; }), tot: RAD.scrollHeight - innerHeight, y: -1 }; }
+  if (M.y === Y && M.v === view) return; M.y = Y; M.v = view; let y = -vh * 1.2, et = etapa;
+  etape.forEach((s, i) => { const [st, sh] = M.s[sect.indexOf(s)], top = st - Y, bot = top + sh; if (bot <= 0 || top >= vh) return; y = top > 0 ? top : Math.min(0, bot - vh); et = i; if (i && view === 'scr') { const k = clamp(Math.round(clamp(-top / (sh - vh), 0, 1) * (list.length - 1)), 0, list.length - 1); if (k !== idx) { HM.glis = calm ? 0 : 1; HM.dir = Math.sign(k - idx); idx = k; if (et === etapa) { say(); ui(); } } } });
   if (!et && view === 'scr') idx = 0; if (et !== etapa) { etapa = et; say(); ui(); } if (y !== sy) { sy = y; RAD.style.setProperty('--sy', y.toFixed(1) + 'px'); }
-  const t = sect.map(s => s.offsetTop), c = scrollY + (scrollY > 0 ? vh * .35 * Math.min(1, scrollY / vh) : 0); let v = 0; for (let i = 0; i < t.length - 1; i++) if (c >= t[i]) v = i + Math.min(1, (c - t[i]) / (t[i + 1] - t[i])); const tot = RAD.scrollHeight - vh; if (scrollY > tot - 4) v = t.length - 1; bara(v); BA.style.setProperty('--cat', (scrollY / tot).toFixed(3)); BA.classList.toggle('on', scrollY > vh * .3); RAD.classList.toggle('citind', scrollY > vh * .3);
-}
-// pozele plăcii: aceeași placă 3D, din alte unghiuri și în stări diferite
-function fotografiaza(K) {
-  const m = cards.find(c => c.d.id === 'joc').m, u = m.userData, sc = new THREE.Scene(), ca = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 40), par = m.parent, v0 = m.visible, L = new THREE.DirectionalLight('#eef2ff', 2.1), p = new THREE.PointLight('#ffd2a0', 9, 12); L.position.set(-3, 5, 7); p.position.set(2.5, -1, 3); sc.environment = S.environment; sc.environmentIntensity = .34; sc.add(L, p, m);
-  const tine = [m.position.clone(), m.rotation.clone(), m.scale.x]; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.visible = true;
-  const F = { toata: ['U1r10000', 0, 0, '#7dffc0', [-1.4, -3.4, 5.4], [0, -.05, 0]], semnal: ['U1r30087', 1, 0, '#4dff9a', [1.5, -2.3, 2.5], [.6, -.22, 0]], fault: ['U2r20000', 0, 1, '#ff4a3a', [.1, -2.4, 2.5], [.5, -.3, 0]], afisaj: ['U1r30214', 0, 0, '#7dffc0', [-1, -2.6, 2.5], [-.32, -.42, 0]] };
-  const vf = innerWidth / innerHeight; for (const k in K) { const [x, se, fa, c, a, b] = F[k]; u.show(x); u.semnal(se); u.fault(fa); u.stare(c, 1); for (let i = 0; i < 12; i++) u.tick(.05); ca.position.set(...a); ca.up.set(0, 1, 0); ca.lookAt(...b); if (vf < 1.6) ca.fov = 2 * Math.atan(Math.tan(15 * Math.PI / 180) * 1.6 / vf) * 180 / Math.PI; ca.updateProjectionMatrix(); R.render(sc, ca); const w = R.domElement.width, h = R.domElement.height, e = K[k], ph = vf < 1.6 ? w / 1.6 : h, pw = ph * 1.6; e.width = 1000; e.height = 625; e.getContext('2d').drawImage(R.domElement, (w - pw) / 2, (h - ph) / 2, pw, ph, 0, 0, 1000, 625); }
-  u.semnal(0); u.fault(0); par.add(m); m.position.copy(tine[0]); m.rotation.copy(tine[1]); m.scale.setScalar(tine[2]); m.visible = v0; deseneaza();
+  const t = M.s.map(s => s[0]), c = Y + (Y > 0 ? vh * .35 * Math.min(1, Y / vh) : 0); let v = 0; for (let i = 0; i < t.length - 1; i++) if (c >= t[i]) v = i + Math.min(1, (c - t[i]) / (t[i + 1] - t[i])); if (Y > M.tot - 4) v = t.length - 1; bara(v); BA.style.setProperty('--cat', (Y / M.tot).toFixed(3)); BA.classList.toggle('on', Y > vh * .3); RAD.classList.toggle('citind', Y > vh * .3);
 }
 let arat = null, lasat = 0, poza = null, nr = 0;
 function numeste(o) {
   const cu = ['sites', 'apps', 'cvs'].includes(o.id); mod = 0; write([t(o.id)], cu ? .135 : .5, cu ? .17 : .3, .7); splat(o.p.x, o.p.y, .8); if (!cu) return; const id = o.id;
   afise(id, lang, DA).then(x => { if (arat !== id) return; U.tP.value = x; const h = room.h * .315; U.uPr.value.set(0, -room.h * .06, h * 1.6, h); poza = id; }).catch(() => { });
 }
-const DA = { sites: SITEURI.map(s => s.poza), apps: APLICATII[0].poze, cvs: 'img/cv.webp', foto: (f, l) => foto(R, S.environment, f, l) }; foto.dupa = () => deseneaza();
+const DA = { sites: SITEURI.map(s => s.poza), apps: APLICATII[0].poze, cvs: 'img/cv.webp' };
 /* ───── bucla ───── */
 const q = new THREE.Vector3(); let last = 0, time = 0, bravo = 0, arunc = 0, tinut = 0;
+let cadru = 0;
 function deseneaza() {
-  roomG.visible = false; S.overrideMaterial = NEGRU; R.shadowMap.autoUpdate = false; R.setRenderTarget(masca); R.setClearColor(ALB, 1); R.clear(); R.render(S, cam); R.setRenderTarget(null); R.setClearColor(ALB, 0); R.shadowMap.autoUpdate = true; S.overrideMaterial = null; roomG.visible = true;
+  // silueta pentru umbre și harta de umbre se refac pe rând pe telefon, la două cadre
+  const a = !USOR || cadru & 1, b = USOR && !(cadru & 1); cadru++; 
+  if (a) { const v = R.shadowMap.autoUpdate; roomG.visible = false; S.overrideMaterial = NEGRU; R.shadowMap.autoUpdate = false; R.setRenderTarget(masca); R.setClearColor(ALB, 1); R.clear(); R.render(S, cam); R.setRenderTarget(null); R.setClearColor(ALB, 0); R.shadowMap.autoUpdate = v; S.overrideMaterial = null; roomG.visible = true; }
+  if (b) R.shadowMap.needsUpdate = true;
   FN.draw(R); R.render(S, cam);
 }
+// dacă telefonul nu ține pasul, scade claritatea scenei, din treaptă în treaptă; dacă nu ajută, o pune la loc
+const proba = { n: -60, t: 0, ant: 0, gata: !USOR };
+function tine_pasul(ms) {
+  if (proba.gata || ms > 120) return; if (proba.n++ < 0) { proba.t = 0; return; } proba.t += ms; if (proba.n < 50) return; const m = proba.t / proba.n; proba.n = 0; proba.t = 0;
+  const pune = r => { raport = r; R.setPixelRatio(r); R.setSize(innerWidth, VH, false); R.getDrawingBufferSize(U.uRez.value); proba.n = -12; };
+  if (proba.ant && m > proba.ant * .93) { pune(proba.r); proba.gata = true; return; } if (m < 20) { proba.ant = 0; return; } if (raport <= 1) { proba.gata = true; return; } proba.ant = m; proba.r = raport; pune(Math.max(1, raport - .3));
+}
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .04); last = now; if (document.hidden) return; time += calm ? 0 : dt; U.uTime.value = time; deruleaza();
+  requestAnimationFrame(frame); if (USOR && now - last < 10) return; const ms = now - last, dt = Math.min(ms / 1000, .04); last = now; if (document.hidden) return; const sus_ = sy > -VH && sy < VH; if (sus_) tine_pasul(ms); time += calm ? 0 : dt; U.uTime.value = time; deruleaza();
    U.uMix.value = Math.min(1, U.uMix.value + dt * (view === 'hw' ? 2.4 : .95)); U.uFlash.value *= Math.exp(-dt * 3); const kc = 1 - Math.exp(-dt * 3.2); U.c1.value.lerp(pal[0], kc); U.c2.value.lerp(pal[1], kc); U.c3.value.lerp(pal[2], kc);
   glow.color.copy(U.c1.value).lerp(ALB, .75); glow.position.set(P.x * .6, P.y * .6, 1.5);
 
   for (const o of objs) {
-    if (o.wait > 0) { o.wait -= dt; o.g.visible = false; continue; } o.g.visible = Math.abs(o.p.x) < W * .8 && Math.abs(o.p.y) < 9;
+    if (o.wait > 0) { o.wait -= dt; o.g.visible = false; continue; } o.g.visible = Math.abs(o.p.x) < W / 2 + o.s * 1.7 && Math.abs(o.p.y) < 5 + o.s * 1.7;
     const f = time * .8 + o.i * 1.9, bob = calm ? 0 : 1; let hx = o.h.x + Math.cos(f * .6) * .06 * bob, hy = o.h.y + Math.sin(f) * .1 * bob, k = 15, c = 4.6;
     if (drag === o) { hx = P.x - o.ox; hy = P.y - o.oy; k = 90; c = 14; }
     q.set(hx, hy, o.h.z + (hover === o || drag === o ? .7 : 0)).sub(o.p).multiplyScalar(k); o.v.addScaledVector(q, dt);
@@ -292,7 +302,7 @@ function frame(now) {
     o.rv.x += ((rx - o.r.x) * 16 - o.v.y * 1.1) * dt; o.rv.y += ((ry - o.r.y) * 16 + o.v.x * 1.1) * dt; o.rv.z += ((rz - o.r.z) * 16 - o.v.x * .7) * dt; o.rv.multiplyScalar(Math.exp(-4.2 * dt)); o.r.addScaledVector(o.rv, dt);
     o.s = lerp(o.s, o.sh * (hover === o ? 1.08 : 1), 1 - Math.exp(-dt * 6)); o.g.position.copy(o.p); o.g.rotation.set(o.r.x, o.r.y, o.r.z); o.g.scale.setScalar(o.s);
     const u = U.uObj.value[o.i], pr = (DIST + DEP - .7) / DIST; u.set(o.p.x * pr, (o.p.y - room.y) * pr, o.s * .95, 1);
-    if (view === 'home') { q.copy(o.p); q.y -= o.s * (o.id === 'about' ? 1.22 : o.id === 'apps' ? 1.12 : o.id === 'contact' ? .76 : o.id === 'cvs' ? .98 : 1); q.project(cam); o.b.style.opacity = ''; o.b.style.transform = `translate(${((q.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - q.y * .5) * innerHeight).toFixed(1)}px) translate(-50%,0)`; o.b.classList.toggle('on', hover === o); }
+    if (view === 'home') { q.copy(o.p); q.y -= o.s * (o.id === 'about' ? 1.22 : o.id === 'apps' ? 1.12 : o.id === 'contact' ? .76 : o.id === 'cvs' ? .98 : 1); q.project(cam); o.b.style.opacity = ''; o.b.style.transform = `translate(${((q.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - q.y * .5) * VH).toFixed(1)}px) translate(-50%,0)`; o.b.classList.toggle('on', hover === o); }
   }
   if (view === 'hw') { brd.tick(dt); if (J.st === 'PLAY') afis(J.u, Math.floor(performance.now() - J.t0)); } else if (view === 'apps') cards.forEach(c => c.d.gen === 'placa' && c.m.userData.tick(dt));
   glow.intensity = lerp(glow.intensity, view === 'hw' ? 3 : 8, .1);
@@ -328,8 +338,9 @@ function frame(now) {
   });
   const gv = U.uObj.value[6]; if (view === 'apps') gv.set(mobile ? 0 : -room.w * .2, room.h * (mobile ? .3 : .06), list[idx].s * 1.1, reveal); else if (view === 'scr') gv.set(mobile ? 0 : -room.w * .2, 0, room.h * .32, hr); else if (list.length) gv.set(0, room.h * .13, list[idx].s * .8, reveal * .8); else gv.w = 0;
   { const m = U.uMo.value, v = U.uMv.value, k = (DIST + DEP) / DIST, km = 1 - Math.exp(-dt * 5), ox = m.x, oy = m.y; m.x = lerp(m.x, P.x * k, km); m.y = lerp(m.y, (P.y - room.y) * k, km); m.z = lerp(m.z, calm ? 0 : P.on, km * .5); v.x = lerp(v.x, clamp((m.x - ox) * 9, -1.4, 1.4), .12); v.y = lerp(v.y, clamp((m.y - oy) * 9, -1.4, 1.4), .12); }
-  if (sy > -innerHeight && sy < innerHeight) deseneaza();
+  if (sus_) deseneaza();
 }
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 160); });
+// bara browserului de pe telefon schimbă doar înălțimea; scena nu se reface pentru atât
+let rz, lat = innerWidth; addEventListener('resize', () => { M = null; if (USOR && innerWidth === lat && Math.abs(innerHeight - VH) < 160) return; lat = innerWidth; clearTimeout(rz); rz = setTimeout(build, 160); });
 await Promise.race([document.fonts.load('900 40px Gabarito', 'Călinț'), new Promise(r => setTimeout(r, 2500))]);
 view = null; words = null; view = where(); setList(); foaie(); build(); ui(); requestAnimationFrame(n => { last = n; frame(n); });

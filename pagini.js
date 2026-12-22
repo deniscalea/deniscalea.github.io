@@ -1,6 +1,5 @@
 // Paginile lungi, cu derulare: povestea fiecărui proiect, pe capitole. Proiect nou = un bloc nou în P, cu id-ul din date.js.
 // Bucăți: h (titlu), p (text), tel (ecrane de telefon), foto (poze ale plăcii, făcute din modelul 3D), svg, cod, lista, tur (ecranele din mână)
-import { ecran } from './afise.js';
 const X = (ro, en) => ({ ro, en }), B = n => `img/bonix-${n}.webp`;
 const P = {
   bonix: { cul: ['#352a63', '#4a1d3f'], cap: [
@@ -49,13 +48,15 @@ const SVG = {
     + cut(20, 40, 170, 'IDLE', e('așteaptă START', 'waits for START')) + cut(260, 40, 180, 'WAIT_RANDOM', e('pauză de 1–5 s', '1–5 s pause')) + cut(520, 40, 170, 'PLAY', e('SEMNAL aprins', 'SEMNAL is on'), 'v') + cut(780, 40, 190, 'EVAL', e('stă o jumătate de secundă', 'holds for half a second')) + cut(260, 200, 180, 'FAULT', e('runda e pierdută', 'the round is lost'), 'r') + cut(780, 300, 190, 'RESTART_ROUND', e('mai sunt runde?', 'more rounds?')) + cut(20, 330, 170, 'WINNER', e('cel mai mic timp', 'the lowest time'), 'g')); },
 };
 export const are = id => !!P[id];
-export function pagina(id, lang, poze, mari) {
+const FOTO = { toata: 'a', semnal: 'b', fault: 'c', afisaj: 'd' };
+const img = (u, alt, w, h) => { const i = new Image(w, h); i.loading = 'lazy'; i.decoding = 'async'; i.alt = alt; i.src = `img/foto-${u}.webp`; return i; };
+export function pagina(id, lang) {
   const d = P[id], t = x => x[lang]; const h = document.createElement('div'); h.className = 'foaie'; h.style.setProperty('--a', d.cul[0]); h.style.setProperty('--b', d.cul[1]);
   d.cap.forEach((c, i) => {
     const s = document.createElement('section'); s.dataset.cap = t(c.t); if (!i || c.tur) { s.className = 'etapa' + (c.tur ? ' tur' : ''); if (c.tur) s.setAttribute('aria-label', t(c.t)); h.append(s); return; }
     s.innerHTML = `<h2>${t(c.h)}</h2>${t(c.p).length ? `<div class="txt">${t(c.p).map(x => `<p>${x}</p>`).join('')}</div>` : ''}`;
-    if (c.mare) { const f = document.createElement('figure'), q = document.createElement('figcaption'); f.className = 'mare'; q.textContent = t(c.mare[1]); f.append(q); s.append(f); mari(c.mare[0]).then(o => { const k = document.createElement('canvas'); k.width = o.width; k.height = o.height; k.getContext('2d').drawImage(o, 0, 0); k.setAttribute('role', 'img'); k.setAttribute('aria-label', t(c.mare[1])); f.prepend(k); }).catch(e => { console.warn(e); f.remove(); }); }
-    const L = c.tel || c.foto; if (L) { const f = document.createElement('div'); f.className = 'cutie ' + (c.tel ? 'tel' : 'foto') + ' n' + L.length; L.forEach(([u, x]) => { const g = document.createElement('figure'), k = document.createElement('canvas'), q = document.createElement('figcaption'); q.textContent = t(x); k.setAttribute('role', 'img'); k.setAttribute('aria-label', t(x)); g.append(k, q); f.append(g); if (c.tel) { k.width = 600; k.height = 1333; ecran(u, lang).then(im => { k.width = im.width; k.height = im.height; k.getContext('2d').drawImage(im, 0, 0); }).catch(() => g.remove()); } else poze[u] = k; }); s.append(f); }
+    if (c.mare) { const f = document.createElement('figure'), q = document.createElement('figcaption'); f.className = 'mare'; q.textContent = t(c.mare[1]); f.append(img(c.mare[0] + '-' + lang, t(c.mare[1]), 1500, 940), q); s.append(f); }
+    const L = c.foto; if (L) { const f = document.createElement('div'); f.className = 'cutie foto n' + L.length; L.forEach(([u, x]) => { const g = document.createElement('figure'), q = document.createElement('figcaption'); q.textContent = t(x); g.append(img('placa-' + FOTO[u], t(x), 1000, 625), q); f.append(g); }); s.append(f); }
     if (c.svg) s.insertAdjacentHTML('beforeend', `<div class="cutie">${SVG[c.svg](lang)}</div>`);
     if (c.cod) { const p = document.createElement('pre'); p.className = 'cutie'; p.tabIndex = 0; p.textContent = c.cod; s.append(p); }
     if (c.but) s.insertAdjacentHTML('beforeend', `<a class="key main" href="${d.cod}" target="_blank" rel="noopener">${lang === 'ro' ? 'Codul pe GitHub' : 'Code on GitHub'}</a>`);

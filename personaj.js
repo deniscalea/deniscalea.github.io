@@ -1,7 +1,14 @@
 // Personajul lui Denis, sculptat: bucle castanii, geacă neagră cu guler înalt, lănțișor, brățară, blugi gri, adidași albi.
 import * as THREE from 'three';
 let pac = null; // plasele gata calculate (img/personaj.bin); dacă lipsesc, se calculează pe loc, mai încet
-import { hy as hypot, smin, smax, ell, cap, rbox, plasa, impacheteaza, despacheteaza, lut, rgb, amestec } from './sculpt.js';
+import { rareste, hy as hypot, smin, smax, ell, cap, rbox, plasa, impacheteaza, despacheteaza, lut, rgb, amestec } from './sculpt.js';
+import { USOR } from './usor.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+// piesele mici din același material (dinții fermoarului, șireturile, genele) se desenează dintr-o dată
+function uneste(g, lasa = []) {
+  const M = new Map(); g.children.forEach(o => { if (!o.isMesh || o.geometry.attributes.color || lasa.includes(o)) return; const k = o.material.uuid + o.castShadow; M.has(k) ? M.get(k).push(o) : M.set(k, [o]); });
+  M.forEach(l => { if (l.length < 2) return; const m = new THREE.Mesh(mergeGeometries(l.map(o => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })), l[0].material); m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; l.forEach(o => g.remove(o)); g.add(m); });
+}
 const { sin, cos, exp, abs, max, min, sqrt, pow } = Math, g2 = (v, s) => exp(-(v * v) / (s * s));
 
 /* ── capul ── */
@@ -49,8 +56,9 @@ const pantof = (x, y, z) => { const X = abs(x); let d = smin(ell(X, y, z, .17, -
 const maneca = (x, y, z) => { let d = cap(x, y, z, [0, 0, 0], [0, -.325, .012], .128, .127) + .012 * sin(y * 40 + x * 10 + z * 14) * treapta(-.05, -.16, y) * treapta(-.33, -.27, y); const r = hypot(x, z - .012); return smin(smax(d, -.335 - y, .04), smax(r - .098 - .004 * cos(Math.atan2(x, z) * 26), abs(y + .345) - .034, .022), .015); };
 const mana = s => (x, y, z) => { x *= s; let d = smin(cap(x, y, z, [0, -.33, .01], [0, -.42, .01], .056, .054), ell(x, y, z, 0, -.485, .012, .074, .088, .088), .04); d = smin(d, cap(x, y, z, [-.035, -.44, .06], [-.05, -.51, .088], .034, .029), .022); for (const f of [-.036, .004, .044]) d += .007 * g2(z - f - .005, .007) * treapta(-.47, -.52, y); return d; };
 
-export const incarca = async () => { try { pac = await despacheteaza('img/personaj.bin'); } catch { pac = null; } };
+export const incarca = async () => { try { pac = await despacheteaza(USOR ? 'img/personaj-mic.bin' : 'img/personaj.bin'); } catch { pac = null; } };
 export const coace = () => { pac = null; personaj(); return impacheteaza(facute); };
+export const coaceMic = async () => impacheteaza((await despacheteaza('img/personaj.bin')).map((g, i) => rareste(g, i < 2 ? .037 : .031)));
 let facute = []; const plasa_ = (...a) => { const g = pac?.[facute.length] || plasa(...a); facute.push(g); return g; };
 export function personaj() {
   facute = [];
@@ -95,5 +103,5 @@ export function personaj() {
     if (s > 0) { const b = new THREE.Mesh(new THREE.TorusGeometry(.066, .011, 10, 32), metal); b.rotation.x = Math.PI / 2; b.position.set(0, -.398, .01); a.add(b); }
     else { const d = new THREE.Mesh(new THREE.CapsuleGeometry(.033, .1, 10, 16), new THREE.MeshPhysicalMaterial({ color: '#e5a985', roughness: .5 })); d.position.set(-.095, -.465, .035); d.rotation.z = 1.5; d.scale.setScalar(.001); a.add(d); U.deget = d; }
   });
-  return g;
+  uneste(g); uneste(head, U.ochi); return g;
 }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+import { USOR } from './usor.js';
 const BW = 3.2, BH = 2.44, PX = 640; // pixeli pe unitate
 const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', U: 'bcdef', r: 'eg' };
 export const BUTOANE = { START: [.86, .6, '#35c46f'], BTNL: [.54, .28, '#a58cff'], REACT: [.86, .28, '#ff8a1e'], SKIP: [1.18, .28, '#4aa8ff'], RST: [.46, .87, '#f0483e'] };
@@ -13,8 +14,8 @@ function construieste() {
   const std = (color, roughness = .5, metalness = 0, env = .35) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness, envMapIntensity: env, specularIntensity: metalness ? .8 : .35 });
   const M = { negru: std('#1b1922', .55), gri: std('#34313f', .5), metal: std('#9a9eac', .34, .92, .9), aur: std('#e8b64c', .3, .85, 1.1), alb: std('#efe9da', .6), port: std('#ff8f24', .45), albastru: std('#2a56d8', .45), cond: std('#c79a6b', .6), gaura: std('#07060a', .9), led: std('#dfe8dc', .35), verde: std('#3fdc7c', .4) }, G = {};
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, rz = 0) => { geo = geo.index ? geo.toNonIndexed() : geo; for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k); geo.rotateX(rx); geo.rotateZ(rz); geo.translate(x, y, z); (G[m] ||= []).push(geo); };
-  const bx = (w, h, d, r, m, x, y, z) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.02, h / 2.02, d / 2.02)), m, x, y, z + d / 2);
-  const cy = (r, d, m, x, y, z, seg = 24, rx = Math.PI / 2, r2 = r) => add(new THREE.CylinderGeometry(r2, r, d, seg), m, x, y, z, rx);
+  const bx = (w, h, d, r, m, x, y, z) => add(new RoundedBoxGeometry(w, h, d, USOR ? 1 : 3, Math.min(r, w / 2.02, h / 2.02, d / 2.02)), m, x, y, z + d / 2);
+  const cy = (r, d, m, x, y, z, seg = 24, rx = Math.PI / 2, r2 = r) => add(new THREE.CylinderGeometry(r2, r, d, USOR ? seg >> 1 : seg), m, x, y, z, rx);
   const T = .09; // fața de sus a plăcii
 
   // conectorii de sus

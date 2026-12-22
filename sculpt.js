@@ -39,6 +39,14 @@ export function plasa(f, lo, hi, c, tot, culoare) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setIndex(ix); return g;
 }
+// aceeași plasă, cu mai puține puncte: cele dintr-un cubuleț se contopesc
+export function rareste(g, c) {
+  const p = g.attributes.position.array, n = g.attributes.normal.array, k = g.attributes.color.array, M = new Map(), un = new Int32Array(p.length / 3), A = [];
+  for (let i = 0; i < un.length; i++) { const x = Math.floor(p[i * 3] / c), y = Math.floor(p[i * 3 + 1] / c), z = Math.floor(p[i * 3 + 2] / c), q = `${x},${y},${z}`; let v = M.get(q); if (v === undefined) { M.set(q, v = A.length); A.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); } un[i] = v; const a = A[v]; for (let e = 0; e < 3; e++) { a[e] += p[i * 3 + e]; a[3 + e] += n[i * 3 + e]; a[6 + e] += k[i * 3 + e]; } a[9]++; }
+  const P = [], N = [], C = [], ix = [], I = g.index.array; for (const a of A) { const l = Math.sqrt(a[3] ** 2 + a[4] ** 2 + a[5] ** 2) || 1; for (let e = 0; e < 3; e++) { P.push(a[e] / a[9]); N.push(a[3 + e] / l); C.push(a[6 + e] / a[9]); } }
+  for (let i = 0; i < I.length; i += 3) { const a = un[I[i]], b = un[I[i + 1]], d = un[I[i + 2]]; if (a !== b && b !== d && a !== d) ix.push(a, b, d); }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); o.setIndex(ix); return o;
+}
 // material de jucărie bună: culoarea vine din plasă, marginea prinde lumină, iar „bob” dă țesătură
 export function lut(o = {}, rim = [.3, .32, .4], bob = 0, sc = 60) {
   const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .55, ...o });
