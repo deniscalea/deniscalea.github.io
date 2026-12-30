@@ -14,16 +14,14 @@ import { pacient, salon, ETAJE } from './jocuri.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-// limba: întâi linkul (?en, ?ro), apoi ce a ales omul, apoi limba browserului
-let lang = (navigator.languages || [navigator.language || 'ro']).some(l => /^ro/i.test(l)) ? 'ro' : 'en'; try { lang = localStorage.lang || lang; } catch { }
-lang = /[?&]en\b/.test(location.search) ? 'en' : /[?&]ro\b/.test(location.search) ? 'ro' : lang === 'en' ? 'en' : 'ro';
+let lang = document.documentElement.lang === 'en' ? 'en' : 'ro'; // aleasă în index.html
 const t = k => T[lang][k] ?? k;
 
 let VH = innerHeight, raport = Math.min(devicePixelRatio, USOR ? 1.6 : 1.75);
 
 /* ───── scena ───── */
 let R;
-const simplu = () => { const n = $('#nogl'); n.hidden = false; $('#labels').hidden = $('#ctl').hidden = true; n.innerHTML = [...SITEURI, ...JOCURI].filter(s => s.link).map(s => `<a href="${s.link}">${s.nume}</a>`).join('') + '<a href="mailto:deniscaleax@gmail.com">deniscaleax@gmail.com</a>'; };
+const simplu = () => { const n = $('#nogl'); n.hidden = false; $('#start').hidden = true; $('#labels').hidden = $('#ctl').hidden = true; n.innerHTML = [...SITEURI, ...JOCURI].filter(s => s.link).map(s => `<a href="${s.link}">${s.nume}</a>`).join('') + '<a href="mailto:deniscaleax@gmail.com">deniscaleax@gmail.com</a>'; };
 try { R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, alpha: true, powerPreference: 'high-performance' }); }
 catch { simplu(); throw new Error('WebGL indisponibil'); }
 // placa video a cedat: o reîncărcare, apoi lista simplă de linkuri
@@ -370,4 +368,4 @@ function frame(now) {
 // bara browserului de pe telefon schimbă doar înălțimea; scena nu se reface pentru atât
 let rz, lat = innerWidth; addEventListener('resize', () => { M = null; if (USOR && innerWidth === lat && Math.abs(innerHeight - VH) < 160) return; lat = innerWidth; clearTimeout(rz); rz = setTimeout(build, 160); });
 await Promise.race([document.fonts.load('900 40px Gabarito', 'Călinț'), new Promise(r => setTimeout(r, 2500))]);
-view = null; words = null; view = where(); setList(); foaie(); build(); salonul(); ui(); setTimeout(O.porneste, view === 'home' ? 1500 : 0); requestAnimationFrame(n => { last = n; frame(n); });
+view = null; words = null; view = where(); setList(); foaie(); build(); salonul(); ui(); setTimeout(O.porneste, view === 'home' ? 1500 : 0); requestAnimationFrame(n => { last = n; frame(n); $('#start').classList.add('gata'); });

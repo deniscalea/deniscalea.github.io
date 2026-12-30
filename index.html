@@ -21,26 +21,29 @@
 <link rel="icon" href="img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","./afise.js":"./afise.js?v=18","./date.js":"./date.js?v=18","./engleza.js":"./engleza.js?v=18","./fundal.js":"./fundal.js?v=18","./jocuri.js":"./jocuri.js?v=18","./mana.js":"./mana.js?v=18","./obiecte.js":"./obiecte.js?v=18","./pagini.js":"./pagini.js?v=18","./personaj.js":"./personaj.js?v=18","./placa.js":"./placa.js?v=18","./sculpt.js":"./sculpt.js?v=18","./usor.js":"./usor.js?v=18"}}</script>
+<link rel="stylesheet" href="style.css?v=19">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","./afise.js":"./afise.js?v=19","./date.js":"./date.js?v=19","./engleza.js":"./engleza.js?v=19","./fundal.js":"./fundal.js?v=19","./jocuri.js":"./jocuri.js?v=19","./mana.js":"./mana.js?v=19","./obiecte.js":"./obiecte.js?v=19","./pagini.js":"./pagini.js?v=19","./personaj.js":"./personaj.js?v=19","./placa.js":"./placa.js?v=19","./sculpt.js":"./sculpt.js?v=19","./usor.js":"./usor.js?v=19"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js">
-<link rel="modulepreload" href="app.js?v=18">
-<link rel="modulepreload" href="afise.js?v=18">
-<link rel="modulepreload" href="date.js?v=18">
-<link rel="modulepreload" href="engleza.js?v=18">
-<link rel="modulepreload" href="fundal.js?v=18">
-<link rel="modulepreload" href="jocuri.js?v=18">
-<link rel="modulepreload" href="mana.js?v=18">
-<link rel="modulepreload" href="obiecte.js?v=18">
-<link rel="modulepreload" href="pagini.js?v=18">
-<link rel="modulepreload" href="personaj.js?v=18">
-<link rel="modulepreload" href="placa.js?v=18">
-<link rel="modulepreload" href="sculpt.js?v=18">
-<link rel="modulepreload" href="usor.js?v=18">
+<link rel="modulepreload" href="app.js?v=19">
+<link rel="modulepreload" href="afise.js?v=19">
+<link rel="modulepreload" href="date.js?v=19">
+<link rel="modulepreload" href="engleza.js?v=19">
+<link rel="modulepreload" href="fundal.js?v=19">
+<link rel="modulepreload" href="jocuri.js?v=19">
+<link rel="modulepreload" href="mana.js?v=19">
+<link rel="modulepreload" href="obiecte.js?v=19">
+<link rel="modulepreload" href="pagini.js?v=19">
+<link rel="modulepreload" href="personaj.js?v=19">
+<link rel="modulepreload" href="placa.js?v=19">
+<link rel="modulepreload" href="sculpt.js?v=19">
+<link rel="modulepreload" href="usor.js?v=19">
 <script>document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:matchMedia("(pointer:coarse)").matches||innerWidth<760?"img/personaj-mic.bin":"img/personaj.bin"}))</script>
+<script>/* limba: întâi linkul (?en, ?ro), apoi ce a ales omul, apoi limba browserului; app.js o ia de aici */
+(()=>{let l=(navigator.languages||[navigator.language||"ro"]).some(x=>/^ro/i.test(x))?"ro":"en";try{l=localStorage.lang||l}catch{}l=/[?&]en\b/.test(location.search)?"en":/[?&]ro\b/.test(location.search)?"ro":l==="en"?"en":"ro";document.documentElement.lang=l;if(location.hash.length>1)document.documentElement.classList.add("adanc")})()</script>
 </head>
 <body>
 <h1 class="vh">Denis-Alexandru Călin</h1>
+<div id="start" aria-hidden="true"><b>Denis Calin</b></div>
 <canvas id="c" aria-hidden="true"></canvas>
 
 <header>
@@ -90,7 +93,9 @@
   <div class="info" aria-live="polite"><b id="i-name"></b><p id="i-text"></p></div>
   <div class="row" id="ctl"></div>
 </footer>
+<script>/* textul de jos, înainte să vină scena 3D */
+(()=>{const e=document.documentElement.lang==="en",p=(q,t)=>document.getElementById(q).textContent=t;document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===(e?"en":"ro")));if(!document.documentElement.classList.contains("adanc")){p("i-name",e?"Second-year Computer Science student, UTCN":"Student în anul 2 la Calculatoare, UTCN");p("i-text",e?"I build apps, games, hardware and websites. Looking for an internship, in Cluj or remote.":"Fac aplicații, jocuri, hardware și site-uri. Caut un internship, în Cluj sau remote.")}})()</script>
 <div id="nogl" hidden></div>
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="app.js?v=19"></script>
 </body>
 </html>

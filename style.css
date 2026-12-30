@@ -3,6 +3,13 @@
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#1d1d20;color:var(--ink);font:500 16px/1.4 Gabarito,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 #c{position:fixed;inset:0 0 auto;width:100%;height:100%;touch-action:none;cursor:default}
+#start{position:fixed;inset:var(--top) var(--gut) var(--bot);border-radius:28px;z-index:1;pointer-events:none;display:grid;place-items:center;background:radial-gradient(70% 90% at 88% 62%,#3a0c10,#0000 70%),radial-gradient(50% 80% at 8% 25%,#10142e,#0000 70%),#09090b;box-shadow:0 0 0 5px #3d404a,inset 0 0 40px #000;transition:opacity .5s,visibility .5s}
+#start b{font-size:clamp(44px,11vw,176px);font-weight:900;letter-spacing:-.01em;color:#8f8d92;white-space:nowrap;animation:puls 1.8s ease-in-out infinite alternate}
+.adanc #start b{display:none}
+@media(max-width:760px) and (min-height:520px){#start b{width:min-content;white-space:normal;text-align:center;font-size:62px;line-height:.86;translate:0 -42px}}
+#start.gata{opacity:0;visibility:hidden}
+@keyframes puls{to{color:#dedbe0}}
+@media(prefers-reduced-motion:reduce){#start,#start b{transition:none;animation:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 h2,p,dl,dd{margin:0}
