@@ -3,12 +3,14 @@ import * as THREE from 'three';
 import { engleza } from './engleza.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const loader = new THREE.TextureLoader();
+const loader = new THREE.ImageLoader();
+// pozele galeriilor așteaptă până apar obiectele de pe prima pagină
+let coada = []; export const porneste = () => { const c = coada; coada = null; c?.forEach(f => f()); };
 const ale = []; let limbaAcum = 'ro'; // capturile BONX se schimbă odată cu limba
 const pune = async p => { const l = limbaAcum, im = l === 'en' ? await engleza(p.url) : p.ro; if (l !== limbaAcum || !im || p.t.image === im) return; p.t.dispose(); p.t.image = im; p.t.needsUpdate = true; };
 export const limba = l => { limbaAcum = l; ale.forEach(p => pune(p).catch(() => { })); };
-export function tex(url) {
-  const p = { url }, t = p.t = loader.load(url, x => { p.ro = x.image; if (url.includes('bonix-')) { ale.push(p); pune(p).catch(() => { }); } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+export function tex(url, lent) {
+  const p = { url }, t = p.t = new THREE.Texture(), ia = () => loader.load(url, im => { t.image = p.ro = im; t.needsUpdate = true; if (url.includes('bonix-')) { ale.push(p); pune(p).catch(() => { }); } }); if (lent && coada) coada.push(ia); else ia(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 export const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .38, clearcoat: .6, clearcoatRoughness: .25, ...o });
 const box = (w, h, d, r, m, x = 0, y = 0, z = 0) => {
@@ -28,18 +30,18 @@ function face(w, h, r, map, z) {
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, toneMapped: false })); m.position.z = z; return m;
 }
 
-export function phone(url) {
+export function phone(url, lent) {
   const g = new THREE.Group();
   const b = new THREE.Mesh(new THREE.ExtrudeGeometry(face(.92, 1.96, .14, null, 0).geometry.parameters.shapes, { depth: .08, bevelSize: .022, bevelThickness: .022, bevelSegments: 5, curveSegments: 14 }), mat('#b9b4c8', { metalness: .9, roughness: .25 })); b.position.z = -.045; g.add(b);
   g.add(face(.9, 1.94, .13, null, .067)); g.children[1].material.color.set('#08060c');
-  g.add(face(.84, 1.86, .1, tex(url), .07));
+  g.add(face(.84, 1.86, .1, tex(url, lent), .07));
   return g;
 }
 
 // trei telefoane în evantai
 export function fan(urls) {
   const g = new THREE.Group();
-  [[1, -.62, -.04, -.3, .16], [2, .62, -.04, -.3, -.16], [0, 0, 0, .12, 0]].forEach(([i, x, y, z, r]) => { const p = phone(urls[i]); p.position.set(x, y, z); p.rotation.z = r; p.scale.setScalar(i ? .88 : 1); g.add(p); });
+  [[1, -.62, -.04, -.3, .16], [2, .62, -.04, -.3, -.16], [0, 0, 0, .12, 0]].forEach(([i, x, y, z, r]) => { const p = phone(urls[i], 1); p.position.set(x, y, z); p.rotation.z = r; p.scale.setScalar(i ? .88 : 1); g.add(p); });
   return g;
 }
 

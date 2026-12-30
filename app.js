@@ -113,8 +113,8 @@ const cards = [], gal = new THREE.Group(); S.add(gal);
 const cardGeo = new THREE.PlaneGeometry(1.6, 1, 40, 1);
 let list = [], idx = 0, pos = 0, pvel = 0, filt = 'all';
 function mkCard(d) {
-  let m, u; if (d.gen === 'telefon') m = O.fan(d.poze); else if (d.gen === 'placa') m = placa(); else if (d.par) { m = new THREE.Group(); d.tex = O.tex(d.poza); } else {
-    const x = O.tex(d.poza); u = { m: { value: x }, g: { value: 1 }, b: { value: .35 }, v: U.uVel ??= { value: 0 }, a: { value: 1.6 } };
+  let m, u; if (d.gen === 'telefon') m = O.fan(d.poze); else if (d.gen === 'placa') m = placa(); else if (d.par) { m = new THREE.Group(); d.tex = O.tex(d.poza, 1); } else {
+    const x = O.tex(d.poza, 1); u = { m: { value: x }, g: { value: 1 }, b: { value: .35 }, v: U.uVel ??= { value: 0 }, a: { value: 1.6 } };
     m = new THREE.Mesh(cardGeo, new THREE.ShaderMaterial({
       uniforms: u, transparent: true, side: THREE.DoubleSide, vertexShader: `uniform float b,v; varying vec2 vU; varying float vN; void main(){vU=uv;vec3 p=position; p.z=(p.x*p.x)*b*.55; vN=p.x*b; p.y*=1.+p.x*p.x*b*.16; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
       fragmentShader: `uniform sampler2D m; uniform float g,v; varying vec2 vU; varying float vN;
@@ -231,6 +231,7 @@ function go(v) { if (v === 'cvs') return window.open(cvUrl(), '_blank', 'noopene
 function where() { const h = location.hash.slice(1); app = EC.includes(h) ? h : null; return app ? 'scr' : Object.keys(HASH).find(k => HASH[k] === h) || 'home'; }
 const salonul = () => { if (view === 'pac') { SAL.intra(mobile, calm); usureaza(SAL.g); } };
 function route() {
+  if (where() !== 'home') O.porneste();
   const v = where(); if (v === view && words !== null) return; view = v; hover = null; J.id++; if (v === 'hw') Object.assign(J, { st: 'IDLE', u: 0, r: 1, best: [NIMIC, NIMIC, NIMIC, NIMIC], log: {}, tinut: 0 });
   filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); salonul(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui();
 }
@@ -362,4 +363,4 @@ function frame(now) {
 // bara browserului de pe telefon schimbă doar înălțimea; scena nu se reface pentru atât
 let rz, lat = innerWidth; addEventListener('resize', () => { M = null; if (USOR && innerWidth === lat && Math.abs(innerHeight - VH) < 160) return; lat = innerWidth; clearTimeout(rz); rz = setTimeout(build, 160); });
 await Promise.race([document.fonts.load('900 40px Gabarito', 'Călinț'), new Promise(r => setTimeout(r, 2500))]);
-view = null; words = null; view = where(); setList(); foaie(); build(); salonul(); ui(); requestAnimationFrame(n => { last = n; frame(n); });
+view = null; words = null; view = where(); setList(); foaie(); build(); salonul(); ui(); setTimeout(O.porneste, view === 'home' ? 1500 : 0); requestAnimationFrame(n => { last = n; frame(n); });

@@ -71,7 +71,7 @@ export function salon(schimbat) {
     ps.forEach((p, i) => {
       if (i >= n) return; const r = J.rau === i && J.st !== 'intro' && J.st !== 'castig', a = r ? J.a.k : '', dat = r && (J.st === 'bun' || J.st === 'pierdut'); p.k += ((dat ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 11)); p.jos += ((dat && J.st === 'bun' && urm < .75 ? 1 : 0) - p.jos) * (1 - Math.exp(-dt * 5));
       const cx = (i % col - (col - 1) / 2) * s * 2.15, cy = tel ? (i < 2 ? .29 : -.09) * room.h : room.h * .1, resp = a === 'respira' || !viu ? 0 : Math.sin(t * 2.6);
-      p.g.position.set(cx, room.y + cy + lift * room.h * 1.25 - p.jos * room.h, .5 + (J.peste === i && J.st === 'caut' ? .5 : 0)); p.g.scale.setScalar(s * (1 + p.k * .1)); p.g.rotation.set(0, -cx * .02, p.jos * .5);
+      p.g.position.set(cx, room.y + cy + lift * room.h * 1.25 - p.jos * room.h, .5 + (J.peste === i && J.st === 'caut' ? .5 : 0)); p.g.scale.setScalar(s * (1 + p.k * .1) * Math.max(.001, 1 - p.jos * 1.25)); p.g.rotation.set(0, -cx * .02, p.jos * .5);
       p.cap.position.y = .46 + resp * .022 + p.k * .1; p.st.rotation.z = -.02 - (resp + 1) * .022; p.dr.rotation.z = .02 + (resp + 1) * .022; p.cap.rotation.z = p.k * .42;
       p.cap.rotation.y = p.k > .1 ? (viu ? Math.sin(t * 45) * .05 * p.k : 0) : !viu ? 0 : a === 'privire' ? Math.max(-.6, Math.min(.6, (P.x - cx) * .05)) : priv;
       p.f.material.map = fata(p.k > .5 ? 'rau' : p.fel === 'bun' && cl && viu && a !== 'clipit' ? 'inchis' : p.fel);
