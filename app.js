@@ -41,15 +41,15 @@ const U = {
 };
 const FN = fundal(U, NOBJ, DEP, USOR), rama = new THREE.MeshPhysicalMaterial({ color: '#8b8d95', metalness: .9, roughness: .34, envMapIntensity: 1.6 });
 
-let masca, W, H, pxw, room, mobile, words = '', tc = [], shown = 0;
+let masca, W, H, pxw, room, mobile, culcat = false, words = '', tc = [], shown = 0;
 const roomG = new THREE.Group(); S.add(roomG);
 function rr(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; }
 
 function build() {
-  const vw = innerWidth, vh = VH = innerHeight; mobile = vw < 760; cam.aspect = vw / vh; cam.updateProjectionMatrix();
+  const vw = innerWidth, vh = VH = innerHeight; culcat = vh < 520 && vw > vh; mobile = vw < 760 && !culcat; cam.aspect = vw / vh; cam.updateProjectionMatrix();
   R.setPixelRatio(raport); R.setSize(vw, vh, false); R.domElement.style.height = vh + 'px';
   H = 10; W = 10 * vw / vh; pxw = 10 / vh;
-  const g = clamp(vw * .024, 14, 36), top = mobile ? 60 : 64, bot = mobile ? 148 : 104;
+  const g = clamp(vw * .024, 14, 36), top = culcat ? 48 : mobile ? 60 : 64, bot = culcat ? 62 : mobile ? 148 : 104;
   room = { w: (vw - 2 * g) * pxw, h: (vh - top - bot) * pxw, y: (bot - top) / 2 * pxw };
   roomG.traverse(o => o.geometry?.dispose()); roomG.clear(); roomG.position.y = room.y;
   const rad = Math.min(.42, room.w * .08), shape = rr(room.w, room.h, rad), pts = shape.getPoints(14).filter((p, i, a) => !i || p.distanceTo(a[i - 1]) > 1e-4), v = [], ix = [], nn = [];
@@ -192,7 +192,7 @@ function saloane(nm, tx, add) {
 
 function say(x) {
   mod = 0; if (x) return view === 'hw' ? write(x, mobile ? .86 : .17, mobile ? .15 : .17, mobile ? .84 : .34, mobile ? .5 : .8) : write(x, mobile ? .84 : .86, .2, .9);
-  if (view === 'home') { write(PROBA ? [PROBA] : mobile ? ["Denis", "Calin"] : ["Denis Calin"], mobile ? .41 : .5, mobile ? .24 : .4, mobile ? .86 : .66); tint(HOME); }
+  if (view === 'home') { write(PROBA ? [PROBA] : mobile ? ["Denis", "Calin"] : ["Denis Calin"], mobile || culcat ? .41 : .5, mobile ? .24 : culcat ? .34 : .4, mobile ? .86 : .66); tint(HOME); }
   else if (view === 'apps') { const d = list[idx].d; mod = d.mod || 0; write([mobile ? "" : d.pini || d.nume], .88, .15, .46, .31); tint(d.culori); }
   else if (view === 'scr') { const d = list[idx].d; mod = d.mod || 0; write([mobile ? '' : etapa ? ime(d) : d.app], mobile ? .1 : .5, mobile ? .1 : .26, mobile ? .8 : .4, mobile ? .5 : .73); tint(d.culori); }
   else if (list.length) { const d = list[idx].d; mod = d.mod || 0; write([ime(d)], .87, mobile ? .13 : .2, .84); tint(d.culori); }

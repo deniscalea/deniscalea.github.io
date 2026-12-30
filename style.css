@@ -49,7 +49,7 @@ dt{color:var(--soft)}dd{font-weight:650}
 .mail{font-size:23px;font-weight:750;overflow-wrap:anywhere}
 #nogl{position:fixed;inset:var(--top) var(--gut) var(--bot);background:#1a1424;color:#fff;border-radius:22px;padding:28px;overflow:auto}
 #nogl a{color:#fff;display:block;padding:8px 0}
-@media(max-width:760px){
+@media (max-width:760px) and (max-aspect-ratio:1/1),(max-width:760px) and (min-height:520px){
  :root{--bot:148px;--top:60px}
  footer{flex-direction:column;align-items:stretch;justify-content:center;gap:10px}
  footer .row{justify-content:center}
@@ -64,8 +64,8 @@ dt{color:var(--soft)}dd{font-weight:650}
 }
 @media(prefers-reduced-motion:reduce){.panel{animation:none}.key,#labels button{transition:none}}
 @media(min-width:761px){#p-app{right:calc(var(--gut) + 9vw);width:min(500px,42vw)}}
-@media(max-width:760px){.info b{font-size:17px;line-height:1.2}}
-@media(max-width:760px){.mana .info{max-width:52%}.mana footer .row{justify-content:flex-start}}
+@media (max-width:760px) and (max-aspect-ratio:1/1),(max-width:760px) and (min-height:520px){.info b{font-size:17px;line-height:1.2}}
+@media (max-width:760px) and (max-aspect-ratio:1/1),(max-width:760px) and (min-height:520px){.mana .info{max-width:52%}.mana footer .row{justify-content:flex-start}}
 
 #p-joc{gap:14px;animation:none;padding:24px}
 #p-joc .lead{min-height:2.6em}
@@ -74,7 +74,7 @@ dt{color:var(--soft)}dd{font-weight:650}
 #p-joc td{height:36px;text-align:center;border-radius:8px;background:#ffffff12;font-weight:650;font-size:15px}
 #p-joc td.acum{background:var(--orange);color:var(--neg)}#p-joc td.f{color:#ff8d7e;font-size:13px}#p-joc td.best{background:#2a2d35;color:#fff}#p-joc tr.win th{color:#ff9d3f}#p-joc tr.win td.best{background:var(--orange);color:var(--neg)}
 @media(min-width:761px){#p-joc{right:calc(var(--gut) + 5vw);width:min(460px,34vw)}}
-@media(max-width:760px){#p-joc{display:none}}
+@media (max-width:760px) and (max-aspect-ratio:1/1),(max-width:760px) and (min-height:520px){#p-joc{display:none}}
 
 /* ── paginile cu derulare ── */
 html.pag,html.pag body{overflow-x:hidden;overflow-y:auto;height:auto;scrollbar-width:none}
@@ -109,10 +109,10 @@ pre.cutie{margin:0;font:500 16px/1.6 ui-monospace,Consolas,monospace;overflow-x:
 #bara button.vazut{color:#d9dbe4}#bara button[aria-current]{color:var(--orange)}#bara button:hover{color:#fff}
 @media(min-width:1000px){.foaie section:not(.etapa){width:min(1040px,100% - 250px - var(--gut));margin-left:max(218px,(100% - 1040px)/2)}}
 @media(max-width:999px){#bara{top:var(--top);left:var(--gut);right:var(--gut);height:4px;transform:none;border-radius:4px;background:#3a3c44}#bara canvas,#bara div{display:none}#bara::after{content:"";width:100%;border-radius:4px;background:var(--orange);transform-origin:0 0;transform:scaleX(var(--cat,0))}}
-@media(max-width:760px){.txt{font-size:17px}.foaie section:not(.etapa){gap:20px;padding:52px 0}.cutie{border-radius:24px;border-width:4px}.foto{grid-template-columns:1fr}.tel.n3{flex-wrap:wrap}.tel.n3 figure{flex-basis:44%}.tel.n3 figure:nth-child(2){margin-top:0}.tel figcaption{font-size:14.5px}pre.cutie{font-size:13px}.etapa.tur{height:420vh}}
+@media (max-width:760px) and (max-aspect-ratio:1/1),(max-width:760px) and (min-height:520px){.txt{font-size:17px}.foaie section:not(.etapa){gap:20px;padding:52px 0}.cutie{border-radius:24px;border-width:4px}.foto{grid-template-columns:1fr}.tel.n3{flex-wrap:wrap}.tel.n3 figure{flex-basis:44%}.tel.n3 figure:nth-child(2){margin-top:0}.tel figcaption{font-size:14.5px}pre.cutie{font-size:13px}.etapa.tur{height:420vh}}
 html.pag.citind #chips{display:none}
 .mare{margin:0;width:100%;display:grid;gap:16px}.mare img{width:100%;height:auto;border-radius:30px;border:5px solid #0000;background:linear-gradient(#8f929c,#34363d 45%,#5d606a) border-box}.mare figcaption{font-weight:650;color:var(--soft)}
-@media(max-width:760px){.mare img{border-radius:22px;border-width:4px}}
+@media (max-width:760px) and (max-aspect-ratio:1/1),(max-width:760px) and (min-height:520px){.mare img{border-radius:22px;border-width:4px}}
 .foaie section:not(.etapa){grid-template-columns:minmax(0,1fr)}
 .foaie section>*{min-width:0}
 @media(max-width:999px){html.pag.citind header{background:#1d1d20}}
@@ -120,3 +120,20 @@ html.pag.citind #chips{display:none}
 /* timpul rămas la proba cu pacienții */
 #timp{position:fixed;z-index:2;top:calc(var(--top) + 18px);left:50%;width:min(300px,52vw);height:8px;margin-left:calc(min(300px,52vw)/-2);border-radius:9px;background:#0009;overflow:hidden;pointer-events:none}
 #timp i{display:block;height:100%;background:var(--orange);border-radius:inherit;transform-origin:0 50%}
+
+/* telefon ținut culcat: bare mai scunde, panouri care încap între ele */
+@media (max-height:519px) and (orientation:landscape){
+ :root{--top:48px;--bot:62px}
+ .key{min-height:40px;padding:0 14px}.key.sq{width:40px}
+ .lang button,.chips button{min-height:32px;padding:0 10px;font-size:14px}
+ .info b{font-size:16px;line-height:1.2}.info p{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #labels button{font-size:13px;padding:3px 9px}
+ .panel,#p-app,#p-joc{right:calc(var(--gut) + 14px);width:min(400px,48vw);max-height:calc(100% - var(--top) - var(--bot) - 20px);overflow-y:auto;overscroll-behavior:contain;padding:14px 18px;gap:7px;border-radius:16px;font-size:14px;line-height:1.35}
+ .panel h2{font-size:21px}.mail{font-size:17px}.lead{font-size:15px}.note{font-size:12px}
+ .panel .row{gap:7px}.panel .key{padding:0 11px;font-size:14px}
+ #p-app ul{gap:3px}#p-app li{font-size:13.5px;line-height:1.3;padding-left:17px}#p-app li::before{width:8px;height:8px}
+ #p-joc{width:min(330px,40vw)}#p-joc .lead{min-height:0}#p-joc td{height:28px;font-size:13px}
+ #timp{top:calc(var(--top) + 10px)}
+ #p-about{font-size:13px;line-height:1.3;gap:5px}#p-about dl{gap:2px 14px}#p-about{grid-template-columns:1fr auto;align-items:center}#p-about>*{grid-column:1/-1}#p-about h2{grid-area:1/1;font-size:18px}#p-about .key{grid-area:1/2;min-height:32px;padding:0 10px;font-size:13px}
+ #p-joc{translate:0 -36%;padding:11px 16px}
+}
