@@ -81,7 +81,7 @@ await incarca();
 const defs = [['about', personaj(), .84], ['contact', O.envelope(), .82], ['sites', O.windows(), .92], ['apps', O.phone('img/bonix-acasa.webp'), .88], ['hw', placa(), .74], ['cvs', O.paper(), .84], ['jocuri', pacient(), .86]];
 const objs = defs.map(([id, mesh, s], i) => {
   const g = new THREE.Group(); g.add(mesh); S.add(g); const b = document.createElement('button'); b.style.opacity = 0; b.hidden = id === 'hw'; b.onclick = () => go(id); $('#labels').append(b);
-  b.onpointerenter = () => hover = objs[i]; b.onpointerleave = () => hover = null;
+  b.onpointerenter = () => hover = objs[i]; b.onpointerleave = () => hover = null; b.onfocus = () => { if (b.matches(':focus-visible')) hover = objs[i]; }; b.onblur = () => hover = null;
   return { id, g, mesh, base: s, b, p: new THREE.Vector3(), v: new THREE.Vector3(), h: new THREE.Vector3(), r: new THREE.Vector3(), rv: new THREE.Vector3(), rh: new THREE.Vector3(), s, sh: s, i, wait: .25 + i * .16 };
 });
 let hover = null, drag = null, view = 'home';
@@ -218,6 +218,8 @@ function ui() {
   }
   if (view === 'jocuri' && idx === 0) add(btn('p_in', '', () => go('pac')), 'pi'); if (view === 'pac') saloane(nm, tx, add); $('#timp').hidden = view !== 'pac' || SAL.st !== 'caut' || calm;
   $('#p-joc').hidden = view !== 'hw';
+  if (view === 'pac' && dinTaste && document.activeElement === document.body) $('#ctl .key')?.focus({ preventScroll: true });
+  document.title = view === 'home' ? 'Denis-Alexandru Călin' : (view === 'about' || view === 'contact' ? t(view) : view === 'pac' ? 'Hospital Anomaly' : view === 'hw' ? t('g_n') : list.length ? ime(list[view === 'scr' ? 0 : idx].d.par ? { nume: list[0].d.app } : list[idx].d) : t(view)) + ' | Denis Calin';
   if (view === 'hw') {
     nm.textContent = t('g_n'); tx.textContent = mobile ? t('g_' + J.st) : t('g_vhdl'); tabel(); const b = principal(), m = btn('g_b' + (J.st === 'WINNER' || J.st === 'VIEW_RECORDS' ? 'NOU' : b), 'main', null); add(m, 'g');
     m.onpointerdown = e => { e.preventDefault(); jos(principal()); }; m.onkeydown = e => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); jos(principal()); sus(); } };
@@ -230,10 +232,13 @@ const HASH = { home: '', sites: 'site-uri', jocuri: 'jocuri', pac: 'pacientul', 
 function go(v) { if (v === 'cvs') return window.open(cvUrl(), '_blank', 'noopener'); location.hash = HASH[v] ?? v; }
 function where() { const h = location.hash.slice(1); app = EC.includes(h) ? h : null; return app ? 'scr' : Object.keys(HASH).find(k => HASH[k] === h) || 'home'; }
 const salonul = () => { if (view === 'pac') { SAL.intra(mobile, calm); usureaza(SAL.g); } };
+// cine umblă din taste nu se pierde: la intrare ajunge pe „Înapoi”, la întoarcere pe obiectul de unde a plecat
+let dinTaste = false; addEventListener('keydown', () => dinTaste = true, true); addEventListener('pointerdown', () => dinTaste = false, true);
 function route() {
+  const veche = view;
   if (where() !== 'home') O.porneste();
   const v = where(); if (v === view && words !== null) return; view = v; hover = null; J.id++; if (v === 'hw') Object.assign(J, { st: 'IDLE', u: 0, r: 1, best: [NIMIC, NIMIC, NIMIC, NIMIC], log: {}, tinut: 0 });
-  filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); salonul(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui();
+  filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); salonul(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui(); if (dinTaste) (view === 'home' ? objs.find(o => o.id === veche)?.b || $('#labels button') : $('#back')).focus();
 }
 addEventListener('hashchange', route); const back = () => go(view === 'hw' || view === 'scr' ? 'apps' : view === 'pac' ? 'jocuri' : 'home'); $('#back').onclick = back; $('#brand').onclick = e => { e.preventDefault(); go('home'); };
 $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.lang = lang; } catch { } if (are(app) || view === 'hw' || view === 'pac') foaie(1); arat = null; if (list.length || view === 'home' || view === 'pac') say(); ui(); });

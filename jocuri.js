@@ -54,7 +54,7 @@ export function salon(schimbat) {
   const g = new THREE.Group(); g.visible = false; let ps = null, n = 0, calm = false, t = 0, lift = -1, urm = 0, raza = new THREE.Raycaster();
   const J = { g, st: 'intro', etaj: 1, ramas: 1, timp: 20, rau: -1, ales: -1, a: null, peste: -1, ordine: [] };
   const aseaza = () => {
-    ps.forEach((p, i) => { p.g.visible = i < n; p.k = 0; p.jos = 0; p.f.material.map = fata('bun'); p.fel = 'bun'; p.et.material.map.dispose(); p.nr = String(Math.random() * 400 + 11 | 0).padStart(4, '0'); p.et.material.map = eticheta(p.nr); for (const b of [p.st, p.dr]) { b.userData.pumn.visible = true; b.userData.pumn.position.y = -.95; b.userData.mn.scale.y = 1; b.userData.mn.position.y = -.45; } p.nasturi.forEach((x, j) => x.visible = j < 3); });
+    ps.forEach((p, i) => { p.g.visible = i < n; p.k = 0; p.jos = 0; p.f.material.map = fata('bun'); p.fel = 'bun'; p.et.material.map.dispose(); p.nr = String((i * 3 % 5) * 80 + 11 + Math.random() * 78 | 0).padStart(4, '0'); p.et.material.map = eticheta(p.nr); for (const b of [p.st, p.dr]) { b.userData.pumn.visible = true; b.userData.pumn.position.y = -.95; b.userData.mn.scale.y = 1; b.userData.mn.position.y = -.45; } p.nasturi.forEach((x, j) => x.visible = j < 3); });
     if (J.rau < 0) return; const p = ps[J.rau], k = J.a.k, b = Math.random() < .5 ? p.st : p.dr;
     if (['trei', 'fara', 'ochi', 'invers'].includes(k)) { p.fel = k; p.f.material.map = fata(k); } if (k === 'brat') { b.userData.mn.scale.y = 1.28; b.userData.mn.position.y = -.576; b.userData.pumn.position.y = -1.2; } if (k === 'mana') b.userData.pumn.visible = false; if (k === 'nasture') p.nasturi[3].visible = true; if (k === 'numar') { p.et.material.map.dispose(); p.et.material.map = eticheta(p.nr, 1); }
   };
