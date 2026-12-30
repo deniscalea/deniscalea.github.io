@@ -116,3 +116,7 @@ html.pag.citind #chips{display:none}
 .foaie section:not(.etapa){grid-template-columns:minmax(0,1fr)}
 .foaie section>*{min-width:0}
 @media(max-width:999px){html.pag.citind header{background:#1d1d20}}
+
+/* timpul rămas la proba cu pacienții */
+#timp{position:fixed;z-index:2;top:calc(var(--top) + 18px);left:50%;width:min(300px,52vw);height:8px;margin-left:calc(min(300px,52vw)/-2);border-radius:9px;background:#0009;overflow:hidden;pointer-events:none}
+#timp i{display:block;height:100%;background:var(--orange);border-radius:inherit;transform-origin:0 50%}

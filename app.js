@@ -9,7 +9,7 @@ import { afis as afise } from './afise.js';
 import { are, pagina, fermoar } from './pagini.js';
 import { placa } from './placa.js';
 import { USOR } from './usor.js';
-import { pacient } from './jocuri.js';
+import { pacient, salon, ETAJE } from './jocuri.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -21,8 +21,11 @@ let VH = innerHeight, raport = Math.min(devicePixelRatio, USOR ? 1.6 : 1.75);
 
 /* ───── scena ───── */
 let R;
+const simplu = () => { const n = $('#nogl'); n.hidden = false; $('#labels').hidden = $('#ctl').hidden = true; n.innerHTML = [...SITEURI, ...JOCURI].filter(s => s.link).map(s => `<a href="${s.link}">${s.nume}</a>`).join('') + '<a href="mailto:deniscaleax@gmail.com">deniscaleax@gmail.com</a>'; };
 try { R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, alpha: true, powerPreference: 'high-performance' }); }
-catch { const n = $('#nogl'); n.hidden = false; n.innerHTML = SITEURI.map(s => `<a href="${s.link}">${s.nume}</a>`).join('') + '<a href="mailto:deniscaleax@gmail.com">deniscaleax@gmail.com</a>'; throw new Error('WebGL indisponibil'); }
+catch { simplu(); throw new Error('WebGL indisponibil'); }
+// placa video a cedat: o reîncărcare, apoi lista simplă de linkuri
+$('#c').addEventListener('webglcontextlost', () => { $('#c').style.visibility = 'hidden'; let d = 0; try { d = +sessionStorage.picat || 0; sessionStorage.picat = Date.now(); } catch { d = Date.now(); } if (Date.now() - d > 60000) setTimeout(() => location.reload(), 1200); else simplu(); });
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .92;
 const S = new THREE.Scene(), DIST = 20, cam = new THREE.PerspectiveCamera(2 * Math.atan(5 / DIST) * 180 / Math.PI, 1, 1, 60); cam.position.z = DIST;
 S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .24;
@@ -176,13 +179,24 @@ function tabel() {
   $('#p-joc').innerHTML = `<p class="lead">${t('g_' + J.st) || ''}</p><table><thead><tr><th></th>${[1, 2, 3, 4, 5].map(r => `<th>r${r}</th>`).join('')}<th>${t('g_best')}</th></tr></thead><tbody>${[0, 1, 2, 3].slice(0, J.n).map(u => `<tr class="${u === w ? 'win' : ''}"><th>U${u + 1}</th>${[1, 2, 3, 4, 5].map(r => cel(u, r)).join('')}<td class="best">${J.best[u] === NIMIC ? '-' : J.best[u]}</td></tr>`).join('')}</tbody></table><p class="note">${t('g_p')}</p>`;
 }
 
+/* ───── proba din Hospital Anomaly (#pacientul) ───── */
+const TON = ['#1f6f66', '#081a22', '#7a1420'], SAL = salon(() => { if (view !== 'pac') return; say(); ui(); if (SAL.st === 'pierdut') { U.uFlash.value = calm ? 0 : .6; try { localStorage.etaj = Math.max(+localStorage.etaj || 0, SAL.etaj); } catch { } } if (SAL.st === 'bun') splat(P.x, P.y, 1.2); }); S.add(SAL.g); if (location.hostname === 'localhost') globalThis.SAL = SAL;
+function saloane(nm, tx, add) {
+  const s = SAL.st, a = SAL.a; nm.textContent = s === 'caut' || s === 'bun' ? t('p_et').replace('#', SAL.etaj).replace('#', ETAJE) : s === 'castig' ? t('p_win') : s === 'pierdut' ? t(SAL.ales === -2 ? 'p_tz' : 'p_gr') : t('p_n');
+  tx.textContent = s === 'intro' ? t('p_i') : s === 'castig' ? t('p_wt') : s === 'pierdut' ? `${t('p_cel')} ${lang === 'en' ? a.en.slice(3) : a.ro[0].toLowerCase() + a.ro.slice(1)} ${t('p_aj').replace('#', SAL.etaj)}` : s === 'bun' ? a[lang] : t('p_c');
+  if (s === 'caut') { if (!mobile) for (let i = 0; i < SAL.n; i++) { const b = btn('p_al', 'sq', () => SAL.alege(i), String(i + 1)); b.setAttribute('aria-label', t('p_al') + ' ' + (i + 1)); add(b, 'p' + i); } }
+  else if (s !== 'bun') { add(btn(s === 'intro' ? 'p_st' : 'p_ia', s === 'castig' ? '' : 'main', () => SAL.start()), 'st'); if (s !== 'intro') add(lnk('oroblox', JOCURI[0].link, s === 'castig' ? 'main' : ''), 'o'); }
+}
+
 /* ───── stare și interfață ───── */
+
 function say(x) {
   mod = 0; if (x) return view === 'hw' ? write(x, mobile ? .86 : .17, mobile ? .15 : .17, mobile ? .84 : .34, mobile ? .5 : .8) : write(x, mobile ? .84 : .86, .2, .9);
   if (view === 'home') { write(PROBA ? [PROBA] : mobile ? ["Denis", "Calin"] : ["Denis Calin"], mobile ? .41 : .5, mobile ? .24 : .4, mobile ? .86 : .66); tint(HOME); }
   else if (view === 'apps') { const d = list[idx].d; mod = d.mod || 0; write([mobile ? "" : d.pini || d.nume], .88, .15, .46, .31); tint(d.culori); }
   else if (view === 'scr') { const d = list[idx].d; mod = d.mod || 0; write([mobile ? '' : etapa ? ime(d) : d.app], mobile ? .1 : .5, mobile ? .1 : .26, mobile ? .8 : .4, mobile ? .5 : .73); tint(d.culori); }
   else if (list.length) { const d = list[idx].d; mod = d.mod || 0; write([ime(d)], .87, mobile ? .13 : .2, .84); tint(d.culori); }
+  else if (view === 'pac') { const s = SAL.st; write([s === 'caut' || s === 'bun' ? '' + SAL.etaj : s === 'intro' ? t('p_q') : s === 'castig' ? t('p_wq') : '0413'], .87, mobile ? .13 : .17, .8); tint(s === 'pierdut' ? ['#c8121f', '#1a0508', '#c8121f'] : TON); }
   else if (view === 'hw') st(J.st === 'VIEW_RECORDS' || J.st === 'WINNER' ? J.st : 'IDLE'); else { write([''], .5, .1, .5); tint(view === 'contact' ? ['#c8121f', '#160a10', '#1b2c74'] : HOME); }
 }
 const ime = d => (lang === "en" && d.nen) || d.nume;
@@ -202,6 +216,7 @@ function ui() {
     if (d.gen) { add(btn(d.id === 'joc' ? 'play' : 'screens', 'main', () => enter(d)), 'e'); const p = $('#p-app'), k = d.id + lang; if (p.dataset.k !== k) { p.dataset.k = k; p.innerHTML = `<p class="lead">${d.lung[lang]}</p><ul>${d.fapte[lang].map(x => `<li>${x}</li>`).join('')}</ul><p class="note">${d.nota[lang]}</p>` + (d.cod ? `<a class="key" href="${d.cod}" target="_blank" rel="noopener">${t('code')}</a>` : ''); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; } }
     if (view === 'sites') ['all', ...['demo', 'concept', 'real'].filter(k => SITEURI.some(s => s.tip === k))].forEach(k => { const b = document.createElement('button'); b.textContent = t(k); b.setAttribute('aria-pressed', filt === k); b.onclick = () => { filt = k; idx = 0; setList(); say(); ui(); }; ch.append(b); });
   }
+  if (view === 'jocuri' && idx === 0) add(btn('p_in', '', () => go('pac')), 'pi'); if (view === 'pac') saloane(nm, tx, add); $('#timp').hidden = view !== 'pac' || SAL.st !== 'caut' || calm;
   $('#p-joc').hidden = view !== 'hw';
   if (view === 'hw') {
     nm.textContent = t('g_n'); tx.textContent = mobile ? t('g_' + J.st) : t('g_vhdl'); tabel(); const b = principal(), m = btn('g_b' + (J.st === 'WINNER' || J.st === 'VIEW_RECORDS' ? 'NOU' : b), 'main', null); add(m, 'g');
@@ -211,14 +226,15 @@ function ui() {
   }
 }
 const EC = APLICATII.filter(a => a.ecrane).map(a => a.id);
-const HASH = { home: '', sites: 'site-uri', jocuri: 'jocuri', apps: 'aplicatii', hw: 'joc', about: 'despre', contact: 'contact' };
+const HASH = { home: '', sites: 'site-uri', jocuri: 'jocuri', pac: 'pacientul', apps: 'aplicatii', hw: 'joc', about: 'despre', contact: 'contact' };
 function go(v) { if (v === 'cvs') return window.open(cvUrl(), '_blank', 'noopener'); location.hash = HASH[v] ?? v; }
 function where() { const h = location.hash.slice(1); app = EC.includes(h) ? h : null; return app ? 'scr' : Object.keys(HASH).find(k => HASH[k] === h) || 'home'; }
+const salonul = () => { if (view === 'pac') { SAL.intra(mobile, calm); usureaza(SAL.g); } };
 function route() {
   const v = where(); if (v === view && words !== null) return; view = v; hover = null; J.id++; if (v === 'hw') Object.assign(J, { st: 'IDLE', u: 0, r: 1, best: [NIMIC, NIMIC, NIMIC, NIMIC], log: {}, tinut: 0 });
-  filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui();
+  filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); salonul(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui();
 }
-addEventListener('hashchange', route); const back = () => go(view === 'hw' || view === 'scr' ? 'apps' : 'home'); $('#back').onclick = back; $('#brand').onclick = e => { e.preventDefault(); go('home'); };
+addEventListener('hashchange', route); const back = () => go(view === 'hw' || view === 'scr' ? 'apps' : view === 'pac' ? 'jocuri' : 'home'); $('#back').onclick = back; $('#brand').onclick = e => { e.preventDefault(); go('home'); };
 $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.lang = lang; } catch { } if (are(app) || view === 'hw') foaie(1); arat = null; if (list.length || view === 'home') say(); ui(); });
 $('#copy').onclick = async e => { try { await navigator.clipboard.writeText('deniscaleax@gmail.com'); bravo = 1.9; if (!calm) objs[0].v.y += 5; e.target.textContent = t('copied'); setTimeout(() => e.target.textContent = t('copy'), 1800); } catch { getSelection().selectAllChildren($('.mail')); } };
 
@@ -236,16 +252,16 @@ cv.addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => {
   const [x, y] = toW(e), sp = Math.hypot(x - P.x, y - P.y); P.x = x; P.y = y; P.on = 1; P.cv = e.target === cv && e.pointerType === 'mouse';
   if (P.d) { P.d.mv += Math.abs(e.clientX - P.d.px); P.d.mv += Math.abs(e.clientY - P.d.py); P.d.px = e.clientX; P.d.py = e.clientY; }
-  if (e.target === cv && !P.d) { if (view === 'home') { hover = pick(x, y); cv.style.cursor = hover ? 'pointer' : 'default'; } else if (list.length) cv.style.cursor = pickCard(x, y) >= 0 ? 'pointer' : 'grab'; else cv.style.cursor = view === 'hw' && butonul(x, y) ? 'pointer' : 'default'; }
+  if (view === 'pac') { SAL.peste = e.target === cv && e.pointerType === 'mouse' ? SAL.unde(x / W * 2, y / H * 2, cam) : -1; cv.style.cursor = SAL.st === 'caut' && SAL.peste >= 0 ? 'pointer' : 'default'; } else if (e.target === cv && !P.d) { if (view === 'home') { hover = pick(x, y); cv.style.cursor = hover ? 'pointer' : 'default'; } else if (list.length) cv.style.cursor = pickCard(x, y) >= 0 ? 'pointer' : 'grab'; else cv.style.cursor = view === 'hw' && butonul(x, y) ? 'pointer' : 'default'; }
 });
 const up = e => {
   if (!P.d) return; const d = P.d, o = drag; P.d = null; drag = null; if (e.type === 'pointercancel') return;
-  if (o && d.mv < 8) return go(o.id); if (view === 'contact' && d.mv < 8 && arunc > .7) { const c = pick(P.x, P.y); if (c === objs[1]) { c.v.y += 13; c.rv.x += 9; c.rv.z -= 4; } }
+  if (o && d.mv < 8) return go(o.id); if (view === 'pac' && d.mv < 14) return SAL.alege(SAL.unde(P.x / W * 2, P.y / H * 2, cam)); if (view === 'contact' && d.mv < 8 && arunc > .7) { const c = pick(P.x, P.y); if (c === objs[1]) { c.v.y += 13; c.rv.x += 9; c.rv.z -= 4; } }
   if (list.length) { const dx = view === 'scr' ? e.clientY - d.sy : e.clientX - d.sx; if (view === 'scr') { if (d.mv < 8 && onPhone() && !etapa) mergi(sect.findIndex(s => s.classList.contains('tur'))); } else if (d.mv < 8) { const i = pickCard(P.x, P.y); if (i === idx) enter(list[i].d); else if (i >= 0) step(i - idx); } else if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); }
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 let wl = 0; addEventListener('wheel', e => { if (!list.length || view === 'scr') return; const now = performance.now(), d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(d) < 8 || now - wl < 420) return; wl = now; step(Math.sign(d)); }, { passive: true });
-addEventListener('keydown', e => { if (e.key === 'Escape' && view !== 'home') back(); if (view === 'scr') return; if (list.length && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) step(1); if (list.length && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) step(-1); if (view === 'hw' && scrollY < innerHeight * .5 && e.code === 'Space' && !e.repeat && e.target.tagName !== 'A' && !e.target.dataset?.lang && e.target.id !== 'back') { e.preventDefault(); jos(principal()); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && view !== 'home') back(); if (view === 'scr') return; if (view === 'pac' && +e.key > 0) SAL.alege(e.key - 1); if (list.length && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) step(1); if (list.length && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) step(-1); if (view === 'hw' && scrollY < innerHeight * .5 && e.code === 'Space' && !e.repeat && e.target.tagName !== 'A' && !e.target.dataset?.lang && e.target.id !== 'back') { e.preventDefault(); jos(principal()); } });
 addEventListener('keyup', e => { if (view === 'hw' && e.code === 'Space') sus(); });
 
 /* ───── paginile cu derulare ───── */
@@ -306,8 +322,9 @@ function frame(now) {
     if (view === 'home') { q.copy(o.p); q.y -= o.s * (o.id === 'about' ? 1.22 : o.id === 'apps' ? 1.12 : o.id === 'contact' ? .76 : o.id === 'cvs' ? .98 : o.id === 'jocuri' ? 1.12 : 1); q.project(cam); o.b.style.opacity = ''; o.b.style.transform = `translate(${((q.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - q.y * .5) * VH).toFixed(1)}px) translate(-50%,0)`; o.b.classList.toggle('on', hover === o); }
   }
   objs[6].mesh.userData.tick(dt, view === 'home' && (hover === objs[6] || drag === objs[6]), calm);
+  SAL.tick(dt, view === 'pac', room, P); if (view === 'pac') $('#timp i').style.transform = `scaleX(${Math.max(0, SAL.ramas).toFixed(3)})`;
   if (view === 'hw') { brd.tick(dt); if (J.st === 'PLAY') afis(J.u, Math.floor(performance.now() - J.t0)); } else if (view === 'apps') cards.forEach(c => c.d.gen === 'placa' && c.m.userData.tick(dt));
-  glow.intensity = lerp(glow.intensity, view === 'hw' ? 3 : 8, .1);
+  glow.intensity = lerp(glow.intensity, view === 'hw' ? 3 : view === 'pac' ? 1.6 : 8, .1);
   const hd = objs[0].mesh.userData; hd.head.rotation.y = lerp(hd.head.rotation.y, clamp((P.x - objs[0].p.x) * .09, -.65, .65) * P.on, view === 'contact' ? 0 : .08); hd.head.rotation.x = lerp(hd.head.rotation.x, clamp((objs[0].p.y - P.y) * .07, -.35, .35) * P.on, view === 'contact' ? 0 : .08);
   // brațele se rotesc din umăr. Pe contact: vine cu plicul în mână, îl aruncă, iar plicul rămâne în aer; el se uită la plic și arată spre el
   const ct = view === 'contact', bd = ct && bravo > 0, wv = hover === objs[0] || view === 'about', val = calm ? 0 : Math.sin(time * 6) * .22, om = objs[0], pl = objs[1]; bravo -= dt; let ur = wv ? 2.45 + val : .4, kr = .1;
@@ -345,4 +362,4 @@ function frame(now) {
 // bara browserului de pe telefon schimbă doar înălțimea; scena nu se reface pentru atât
 let rz, lat = innerWidth; addEventListener('resize', () => { M = null; if (USOR && innerWidth === lat && Math.abs(innerHeight - VH) < 160) return; lat = innerWidth; clearTimeout(rz); rz = setTimeout(build, 160); });
 await Promise.race([document.fonts.load('900 40px Gabarito', 'Călinț'), new Promise(r => setTimeout(r, 2500))]);
-view = null; words = null; view = where(); setList(); foaie(); build(); ui(); requestAnimationFrame(n => { last = n; frame(n); });
+view = null; words = null; view = where(); setList(); foaie(); build(); salonul(); ui(); requestAnimationFrame(n => { last = n; frame(n); });
