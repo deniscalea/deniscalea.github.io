@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pagina nu există | Denis Calin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d1d20">
+<link rel="icon" href="/img/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<style>
+:root{color-scheme:dark;--g:clamp(14px,2.4vw,36px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;padding:var(--g);background:#1d1d20;color:#f3f0fb;font:500 18px/1.45 Gabarito,system-ui,sans-serif;display:grid}
+main{border-radius:28px;box-shadow:0 0 0 5px #3d404a,inset 0 0 40px #000;background:radial-gradient(70% 90% at 88% 62%,#3a0c10,#0000 70%),radial-gradient(50% 80% at 8% 25%,#0d2f2b,#0000 70%),#09090b;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:var(--g);padding:clamp(20px,5vw,80px);overflow:hidden}
+.p{position:relative;justify-self:end;width:min(100%,62svh,560px);aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;border-radius:28px}
+.p img{position:absolute;inset:0;width:100%;height:100%}
+.p .r,.p:hover .b,.p:focus-visible .b,.p.on .b{opacity:0}
+.p:hover .r,.p:focus-visible .r,.p.on .r{opacity:1}
+h1{margin:0 0 14px;font-size:clamp(38px,5.4vw,84px);font-weight:900;line-height:.98;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0 0 26px;max-width:34ch;color:#b9bdc9;text-wrap:pretty}
+a{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:12px;background:#ffb84d;color:#0b0a10;font-weight:700;text-decoration:none;box-shadow:0 1px 0 #ffe2b0 inset,0 3px 0 #9a6410}
+a:active{transform:translateY(3px);box-shadow:0 1px 0 #ffe2b0 inset}
+:focus-visible{outline:3px solid #ffb84d;outline-offset:4px}
+@media(max-width:760px) and (orientation:portrait){main{grid-template-columns:1fr;align-content:center;justify-items:center;text-align:center;gap:8px}.p{justify-self:center;width:min(100%,44svh)}}
+</style>
+</head>
+<body>
+<main>
+  <button class="p" id="p" aria-label="Pacientul 0404"><img class="b" src="/img/404-bun.webp" alt="" width="900" height="900"><img class="r" src="/img/404-rau.webp" alt="" width="900" height="900"></button>
+  <div>
+    <h1 id="h">Etajul ăsta nu există.</h1>
+    <p id="t">Adresa e greșită sau pagina s-a mutat. Pacientul 0404 zice că te conduce el, dar mai bine iei liftul.</p>
+    <a id="a" href="/">Înapoi la site</a>
+  </div>
+</main>
+<script>
+(()=>{const $=i=>document.getElementById(i);let l=(navigator.languages||[navigator.language||"ro"]).some(x=>/^ro/i.test(x))?"ro":"en";try{l=localStorage.lang||l}catch{}
+if(l==="en"){document.documentElement.lang="en";document.title="Page not found | Denis Calin";$("h").textContent="This floor does not exist.";$("t").textContent="The address is wrong or the page has moved. Patient 0404 says he will walk you out, but you should take the lift.";$("a").textContent="Back to the site";$("p").setAttribute("aria-label","Patient 0404")}
+$("p").onclick=()=>$("p").classList.toggle("on")})()
+</script>
+</body>
+</html>
