@@ -7,9 +7,9 @@ export const SITEURI = [
   { nume:'KROM', mod:2, tip:'demo', poza:'img/demo-frizerie.webp', link:'https://deniscalea.github.io/demo/frizerie/',
     ro:'Frizerie. O foarfecă 3D se deschide când derulezi.', en:'Barber shop. 3D scissors open as you scroll.', culori:['#38d6b0','#0c4a5e','#e9d28a'] },
   { nume:'Căsuța de Zahăr', mod:3, tip:'demo', poza:'img/demo-cofetarie.webp', link:'https://deniscalea.github.io/demo/cofetarie/',
-    ro:'Cofetărie. Intri pe ușa căsuței și alegi un tort.', en:'Pastry shop. You walk in through the door and pick a cake.', culori:['#ff7fb0','#7a1f58','#b7f07a'] },
+    ro:'Cofetărie. Intri pe ușa căsuței și alegi un tort.', en:'Pastry shop. You walk in through the door and pick a cake. In Romanian.', culori:['#ff7fb0','#7a1f58','#b7f07a'] },
   { nume:'Aurora', mod:4, tip:'concept', poza:'img/sablon-cofetarie.webp', link:'https://deniscalea.github.io/sablon-cofetarie/',
-    ro:'Cofetărie cu nume inventat. Îți alegi tortul și mesajul pleacă pe WhatsApp.', en:'Pastry shop, invented name. You build your cake and send it on WhatsApp.', culori:['#ff5c6e','#4a1420','#ffc49a'] },
+    ro:'Cofetărie cu nume inventat. Îți alegi tortul și mesajul pleacă pe WhatsApp.', en:'Pastry shop, invented name. You build your cake and send it on WhatsApp. In Romanian.', culori:['#ff5c6e','#4a1420','#ffc49a'] },
 ];
 const B=['#9d8bff','#2b2f8f','#ff9ec4'];
 // Aplicație nouă = un bloc nou. gen: 'telefon' (3 capturi în evantai) sau 'placa'. „ecrane” apar la „Vezi ecranele”.

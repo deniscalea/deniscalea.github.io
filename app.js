@@ -5,6 +5,7 @@ import * as O from './obiecte.js';
 import { fundal } from './fundal.js';
 import { mana } from './mana.js';
 import { personaj, incarca } from './personaj.js';
+import { limbaDemo } from './engleza.js';
 import { afis as afise } from './afise.js';
 import { are, pagina, fermoar } from './pagini.js';
 import { placa } from './placa.js';
@@ -133,7 +134,8 @@ const HM = mana(); let hr = 0; S.add(HM.g); HM.g.visible = false;
 let reveal = 0;
 function setList() { list = cards.filter(c => view === 'sites' ? !c.d.gen && !c.d.par && !c.d.joc && (filt === 'all' || c.d.tip === filt) : view === 'apps' ? c.d.gen : view === 'scr' ? c.d.par === app : view === 'jocuri' ? c.d.joc : false); if (!list.length) return; idx = clamp(idx, 0, list.length - 1); }
 let appIdx = 0;
-const enter = d => d.link ? window.open(d.link, '_blank', 'noopener') : d.gen ? go(d.id) : 0;
+addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a) limbaDemo(a.href, lang); }, true);
+const enter = d => d.link ? (limbaDemo(d.link, lang), window.open(d.link, '_blank', 'noopener')) : d.gen ? go(d.id) : 0;
 function step(n) { const k = clamp(idx + n, 0, list.length - 1); if (k !== idx) { idx = k; if (view === 'apps') appIdx = k; if (view === 'scr') { HM.glis = calm ? 0 : 1; HM.dir = Math.sign(n); } splat(n * -room.w * .3, 0, .9, 6); say(); ui(); } }
 
 /* ───── jocul: aceleași stări ca în UC.vhd ───── */

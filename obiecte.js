@@ -1,6 +1,6 @@
 // Obiectele 3D care plutesc. Totul e făcut din forme simple, fără modele descărcate.
 import * as THREE from 'three';
-import { engleza } from './engleza.js';
+import { engleza, areEn } from './engleza.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const loader = new THREE.ImageLoader();
@@ -10,7 +10,7 @@ const ale = []; let limbaAcum = 'ro'; // capturile BONX se schimbă odată cu li
 const pune = async p => { const l = limbaAcum, im = l === 'en' ? await engleza(p.url) : p.ro; if (l !== limbaAcum || !im || p.t.image === im) return; p.t.dispose(); p.t.image = im; p.t.needsUpdate = true; };
 export const limba = l => { limbaAcum = l; ale.forEach(p => pune(p).catch(() => { })); };
 export function tex(url, lent) {
-  const p = { url }, t = p.t = new THREE.Texture(), ia = () => loader.load(url, im => { t.image = p.ro = im; t.needsUpdate = true; if (url.includes('bonix-')) { ale.push(p); pune(p).catch(() => { }); } }); if (lent && coada) coada.push(ia); else ia(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const p = { url }, t = p.t = new THREE.Texture(), ia = () => loader.load(url, im => { t.image = p.ro = im; t.needsUpdate = true; if (areEn(url)) { ale.push(p); pune(p).catch(() => { }); } }); if (lent && coada) coada.push(ia); else ia(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 export const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .38, clearcoat: .6, clearcoatRoughness: .25, ...o });
 const box = (w, h, d, r, m, x = 0, y = 0, z = 0) => {
