@@ -206,7 +206,7 @@ const btn = (k, cls, f, txt) => { const b = document.createElement('button'); b.
 const lnk = (k, href, cls = '') => { const a = document.createElement('a'); a.className = 'key ' + cls; a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t(k); return a; };
 const cvUrl = () => `img/CV_Denis_Calin_${lang.toUpperCase()}.pdf`;
 function ui() {
-  document.documentElement.lang = lang; O.limba(lang); $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); $$('[data-cv]').forEach(e => e.href = cvUrl()); $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.documentElement.lang = lang; O.limba(lang); $('#labels').setAttribute('aria-label', lang === 'en' ? 'Menu' : 'Meniu'); $('.lang').setAttribute('aria-label', lang === 'en' ? 'Language' : 'Limba'); $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); $$('[data-cv]').forEach(e => e.href = cvUrl()); $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   objs.forEach(o => o.b.textContent = t(o.id)); document.body.classList.toggle('deep', view !== 'home'); document.body.classList.toggle('mana', view === 'scr'); $('#labels').classList.toggle('off', view !== 'home'); $('#back').hidden = view === 'home';
   $('#p-about').hidden = view !== 'about'; $('#p-contact').hidden = view !== 'contact'; $('#p-app').hidden = view !== 'apps';
   const nm = $('#i-name'), tx = $('#i-text'), ctl = $('#ctl'), ch = $('#chips'), foc = document.activeElement?.dataset?.f; ctl.textContent = ''; ch.textContent = ''; nm.textContent = t('home'); tx.textContent = t('homep');
