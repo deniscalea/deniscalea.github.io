@@ -14,7 +14,9 @@ import { pacient, salon, ETAJE } from './jocuri.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-let lang = 'ro'; try { lang = localStorage.lang === 'en' ? 'en' : 'ro'; } catch { }
+// limba: întâi linkul (?en, ?ro), apoi ce a ales omul, apoi limba browserului
+let lang = (navigator.languages || [navigator.language || 'ro']).some(l => /^ro/i.test(l)) ? 'ro' : 'en'; try { lang = localStorage.lang || lang; } catch { }
+lang = /[?&]en\b/.test(location.search) ? 'en' : /[?&]ro\b/.test(location.search) ? 'ro' : lang === 'en' ? 'en' : 'ro';
 const t = k => T[lang][k] ?? k;
 
 let VH = innerHeight, raport = Math.min(devicePixelRatio, USOR ? 1.6 : 1.75);
@@ -241,7 +243,7 @@ function route() {
   filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); salonul(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui(); if (dinTaste) (view === 'home' ? objs.find(o => o.id === veche)?.b || $('#labels button') : $('#back')).focus();
 }
 addEventListener('hashchange', route); const back = () => go(view === 'hw' || view === 'scr' ? 'apps' : view === 'pac' ? 'jocuri' : 'home'); $('#back').onclick = back; $('#brand').onclick = e => { e.preventDefault(); go('home'); };
-$$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.lang = lang; } catch { } if (are(app) || view === 'hw' || view === 'pac') foaie(1); arat = null; if (list.length || view === 'home' || view === 'pac') say(); ui(); });
+$$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; if (location.search) history.replaceState(history.state, '', location.pathname + location.hash); try { localStorage.lang = lang; } catch { } if (are(app) || view === 'hw' || view === 'pac') foaie(1); arat = null; if (list.length || view === 'home' || view === 'pac') say(); ui(); });
 $('#copy').onclick = async e => { try { await navigator.clipboard.writeText('deniscaleax@gmail.com'); bravo = 1.9; if (!calm) objs[0].v.y += 5; e.target.textContent = t('copied'); setTimeout(() => e.target.textContent = t('copy'), 1800); } catch { getSelection().selectAllChildren($('.mail')); } };
 
 /* ───── mouse, deget, taste ───── */

@@ -64,6 +64,6 @@ export const T = {
   k_use:'I use', v_use:'C/C++, VHDL, Flutter, SQLite, Luau (Roblox), Git, Vivado', k_learn:'Learning', v_learn:'Java, SQL', k_lang:'Languages', v_lang:'Romanian native, English B2', cv:'Open my CV',
   c_h:'Let’s build something.', c_p:'Got an internship or a project I can help with? Write to me.', copy:'Copy address', copied:'Address copied',
   g_n:'Reaction game', g_p:'The buttons on the board work too.', g_vhdl:'Written in VHDL for the Nexys A7, rebuilt here for the browser.', g_1:'1 player', g_j:'players', g_best:'best', g_now:'NOW', g_none:'no time', w_early:'fault',
-  g_IDLE:'When SEMNAL lights up, press REACT as fast as you can.', g_WAIT_RANDOM:'Wait for the green light.', g_PLAY:'Now! Press REACT.', g_FAULT:'Too early. The round is lost.', g_EVAL:'The next round starts by itself.', g_WINNER:'Done. The lowest time wins.', g_VIEW_RECORDS:'The records. BTNL moves to the next player.', g_RESTART_ROUND:'',
+  g_IDLE:'When the green SEMNAL light turns on, press REACT as fast as you can.', g_WAIT_RANDOM:'Wait for the green light.', g_PLAY:'Now! Press REACT.', g_FAULT:'Too early. The round is lost.', g_EVAL:'The next round starts by itself.', g_WINNER:'Done. The lowest time wins.', g_VIEW_RECORDS:'The records. BTNL moves to the next player.', g_RESTART_ROUND:'',
   g_bSTART:'Start', g_bREACT:'React', g_bSKIP:'Skip', g_bNOU:'New game', code:'Code on GitHub' }
 };
