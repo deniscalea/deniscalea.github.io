@@ -185,7 +185,7 @@ function saloane(nm, tx, add) {
   const s = SAL.st, a = SAL.a; nm.textContent = s === 'caut' || s === 'bun' ? t('p_et').replace('#', SAL.etaj).replace('#', ETAJE) : s === 'castig' ? t('p_win') : s === 'pierdut' ? t(SAL.ales === -2 ? 'p_tz' : 'p_gr') : t('p_n');
   tx.textContent = s === 'intro' ? t('p_i') : s === 'castig' ? t('p_wt') : s === 'pierdut' ? `${t('p_cel')} ${lang === 'en' ? a.en.slice(3) : a.ro[0].toLowerCase() + a.ro.slice(1)} ${t('p_aj').replace('#', SAL.etaj)}` : s === 'bun' ? a[lang] : t('p_c');
   if (s === 'caut') { if (!mobile) for (let i = 0; i < SAL.n; i++) { const b = btn('p_al', 'sq', () => SAL.alege(i), String(i + 1)); b.setAttribute('aria-label', t('p_al') + ' ' + (i + 1)); add(b, 'p' + i); } }
-  else if (s !== 'bun') { add(btn(s === 'intro' ? 'p_st' : 'p_ia', s === 'castig' ? '' : 'main', () => SAL.start()), 'st'); if (s !== 'intro') add(lnk('oroblox', JOCURI[0].link, s === 'castig' ? 'main' : ''), 'o'); }
+  else if (s !== 'bun') { add(btn(s === 'intro' ? 'p_st' : 'p_ia', s === 'castig' ? '' : 'main', () => SAL.start()), 'st'); add(btn('story', '', () => mergi(1)), 'c'); if (s !== 'intro' && !mobile) add(lnk('oroblox', JOCURI[0].link, s === 'castig' ? 'main' : ''), 'o'); }
 }
 
 /* ───── stare și interfață ───── */
@@ -236,7 +236,7 @@ function route() {
   filt = 'all'; idx = v === 'apps' ? appIdx : 0; pos = idx + 1.6; reveal = 0; etapa = 0; setList(); foaie(); proba.n = -40; if (room && innerHeight !== VH) build(); salonul(); if (room) { splat(0, 0, 1.1, 8); layout(); say(); } ui();
 }
 addEventListener('hashchange', route); const back = () => go(view === 'hw' || view === 'scr' ? 'apps' : view === 'pac' ? 'jocuri' : 'home'); $('#back').onclick = back; $('#brand').onclick = e => { e.preventDefault(); go('home'); };
-$$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.lang = lang; } catch { } if (are(app) || view === 'hw') foaie(1); arat = null; if (list.length || view === 'home') say(); ui(); });
+$$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.lang = lang; } catch { } if (are(app) || view === 'hw' || view === 'pac') foaie(1); arat = null; if (list.length || view === 'home' || view === 'pac') say(); ui(); });
 $('#copy').onclick = async e => { try { await navigator.clipboard.writeText('deniscaleax@gmail.com'); bravo = 1.9; if (!calm) objs[0].v.y += 5; e.target.textContent = t('copied'); setTimeout(() => e.target.textContent = t('copy'), 1800); } catch { getSelection().selectAllChildren($('.mail')); } };
 
 /* ───── mouse, deget, taste ───── */
@@ -269,7 +269,7 @@ addEventListener('keyup', e => { if (view === 'hw' && e.code === 'Space') sus();
 const FO = $('#foaie'), BA = $('#bara'), RAD = document.documentElement; let etape = [], sect = [], bara = null, topuri = [];
 const mergi = i => sect[i] && scrollTo({ top: i ? sect[i].offsetTop - (sect[i].classList.contains('etapa') ? 0 : 20) : 0, behavior: calm ? 'auto' : 'smooth' });
 function foaie(pastreaza) {
-  const id = view === 'scr' ? app : view === 'hw' ? 'joc' : null, on = !!id && are(id), y = scrollY; FO.textContent = ''; FO.hidden = !on; RAD.classList.toggle('pag', on); BA.classList.remove('on'); sy = 0; RAD.style.setProperty('--sy', '0px'); etape = []; sect = []; bara = null; scrollTo(0, 0); if (!on) return;
+  const id = view === 'scr' ? app : view === 'hw' ? 'joc' : view === 'pac' ? 'pacientul' : null, on = !!id && are(id), y = scrollY; FO.textContent = ''; FO.hidden = !on; RAD.classList.toggle('pag', on); BA.classList.remove('on'); sy = 0; RAD.style.setProperty('--sy', '0px'); etape = []; sect = []; bara = null; scrollTo(0, 0); if (!on) return;
   FO.append(pagina(id, lang)); sect = [...FO.querySelectorAll('section')]; M = null; etape = sect.filter(s => s.classList.contains('etapa')); bara = fermoar(BA, sect, mergi); if (pastreaza) scrollTo(0, y);
 }
 // unde e scena pe pagină și cât s-a citit
@@ -323,7 +323,7 @@ function frame(now) {
     if (view === 'home') { q.copy(o.p); q.y -= o.s * (o.id === 'about' ? 1.22 : o.id === 'apps' ? 1.12 : o.id === 'contact' ? .76 : o.id === 'cvs' ? .98 : o.id === 'jocuri' ? 1.12 : 1); q.project(cam); o.b.style.opacity = ''; o.b.style.transform = `translate(${((q.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - q.y * .5) * VH).toFixed(1)}px) translate(-50%,0)`; o.b.classList.toggle('on', hover === o); }
   }
   objs[6].mesh.userData.tick(dt, view === 'home' && (hover === objs[6] || drag === objs[6]), calm);
-  SAL.tick(dt, view === 'pac', room, P); if (view === 'pac') $('#timp i').style.transform = `scaleX(${Math.max(0, SAL.ramas).toFixed(3)})`;
+  SAL.pauza = sy < -VH * .3; SAL.tick(dt, view === 'pac', room, P); if (view === 'pac') $('#timp i').style.transform = `scaleX(${Math.max(0, SAL.ramas).toFixed(3)})`;
   if (view === 'hw') { brd.tick(dt); if (J.st === 'PLAY') afis(J.u, Math.floor(performance.now() - J.t0)); } else if (view === 'apps') cards.forEach(c => c.d.gen === 'placa' && c.m.userData.tick(dt));
   glow.intensity = lerp(glow.intensity, view === 'hw' ? 3 : view === 'pac' ? 1.6 : 8, .1);
   const hd = objs[0].mesh.userData; hd.head.rotation.y = lerp(hd.head.rotation.y, clamp((P.x - objs[0].p.x) * .09, -.65, .65) * P.on, view === 'contact' ? 0 : .08); hd.head.rotation.x = lerp(hd.head.rotation.x, clamp((objs[0].p.y - P.y) * .07, -.35, .35) * P.on, view === 'contact' ? 0 : .08);

@@ -65,7 +65,7 @@ export function salon(schimbat) {
   J.unde = (x, y, cam) => { if (!ps) return -1; raza.setFromCamera(new THREE.Vector2(x, y), cam); let b = -1, d = 1e9; ps.forEach((p, i) => { if (i >= n) return; const h = raza.intersectObject(p.g, true)[0]; if (h && h.distance < d) { d = h.distance; b = i; } }); return b; };
   J.tick = (dt, aici, room, P) => {
     if (!ps) return; lift += ((aici ? 0 : -1) - lift) * (1 - Math.exp(-dt * (calm ? 30 : 4.2))); g.visible = aici || lift > -.97; if (!g.visible) return; t += dt;
-    if (aici && J.st === 'caut' && !calm) { if (lift > -.1) J.ramas -= dt / J.timp; if (J.ramas <= 0) { J.st = 'pierdut'; J.ales = -2; schimbat(); } }
+    if (aici && J.st === 'caut' && !calm) { if (lift > -.1 && !J.pauza) J.ramas -= dt / J.timp; if (J.ramas <= 0) { J.st = 'pierdut'; J.ales = -2; schimbat(); } }
     if (J.st === 'bun' && (urm -= dt) <= 0) { if (J.etaj >= ETAJE) { J.st = 'castig'; J.rau = -1; aseaza(); lift = -1; schimbat(); } else etaj(J.etaj + 1); }
     const tel = n === 4, col = tel ? 2 : 5, s = tel ? Math.min(room.w / 4.5, room.h * .74 / 4.7) : Math.min(room.w / 11.2, room.h * .5 / 2.1), viu = calm ? 0 : 1, cl = t % 1.9 < .13, priv = Math.sin(t * .9) * .34;
     ps.forEach((p, i) => {

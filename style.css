@@ -81,7 +81,7 @@ html.pag,html.pag body{overflow-x:hidden;overflow-y:auto;height:auto;scrollbar-w
 html.pag::-webkit-scrollbar,html.pag body::-webkit-scrollbar{display:none}
 html.pag body{overflow:visible;-webkit-user-select:auto;user-select:auto}
 html.pag canvas#c{touch-action:pan-y}
-#c,footer,#p-joc{transform:translateY(var(--sy,0px))}
+#c,footer,#p-joc,#timp{transform:translateY(var(--sy,0px))}
 html.pag header{background:linear-gradient(#1d1d20 72%,#1d1d2000)}
 .foaie{pointer-events:none;position:relative}
 .etapa{height:100vh;height:100svh}.etapa.tur{height:520vh}

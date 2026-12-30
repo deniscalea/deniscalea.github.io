@@ -19,6 +19,22 @@ const P = {
     { t: X('Ce urmează', 'What is next'), h: X('Versiunea 2.2 e gata. Urmează prietenii.', 'Version 2.2 is done. Friends are next.'),
       p: X(['Vreau s-o dau câtorva prieteni și să văd cum se descurcă pe bonurile lor.', 'Ecranele de aici au date demo.'], ['I want to give it to a few friends and see how it does on their receipts.', 'The screens here use demo data.']) },
   ] },
+  pacientul: { cul: ['#0f4a44', '#4a1118'], leg: ['https://www.roblox.com/games/120646006047569/HOSPITAL-ANOMALY', X('Joacă pe Roblox', 'Play on Roblox')], cap: [
+    { t: X('Proba', 'The test') },
+    { t: X('Ideea', 'The idea'), h: X('Toți par bolnavi. Unul doar se preface.', 'They all look sick. One is pretending.'),
+      p: X(['Ești șerif într-un spital și urci cu liftul, etaj cu etaj. La fiecare oprire te uiți la ce fac cei de pe hol: unul scrie, altul tușește, altul se uită la televizor. Printre ei e o copie, care se poartă normal până scapă ceva.', 'O găsești și urci mai departe. Dacă greșești, ai acuzat un om.'], ['You are a sheriff in a hospital, riding the lift up floor by floor. At every stop you watch what people in the hallway are doing: one writes, one coughs, one stares at the TV. One of them is a copy, and it acts normal until something slips.', 'Find it and you go up. Get it wrong and you accused a human.']),
+      poza: ['ha-paturi', X('Imagine de prezentare: doi oameni și pacientul 0413', 'Promo image: two humans and patient 0413')] },
+    { t: X('Anomaliile', 'The anomalies'), h: X('50 de feluri în care se dă de gol', '50 ways it gives itself away'),
+      p: X(['Unele se văd de departe: i se întoarce capul de tot, gâtul se lungește. Altele durează o clipă: reflexia din oglindă se uită la tine, lichidul din perfuzie se înnegrește.', 'Cu cât urci, cu atât apar mai rar. Într-o tură nu se repetă niciuna.'], ['Some you can spot from far away: its head spins all the way around, its neck grows. Others last a moment: the reflection in the mirror looks at you, the liquid in the IV bag turns black.', 'The higher you go, the less often they show. None repeats within a run.']),
+      poza: ['ha-director', X('Imagine de prezentare: Directorul', 'Promo image: the Director')] },
+    { t: X('Povestea', 'The story'), h: X('Dosarele ascunse hotărăsc finalul', 'The hidden files decide the ending'),
+      p: X(['Pe etaje sunt dosare ale oamenilor care au dispărut. Poți scăpa și fără ele, dar atunci nu află nimeni ce s-a întâmplat. Sunt patru finaluri.'], ['The floors hide files about people who went missing. You can escape without them, but then nobody finds out what happened. There are four endings.']),
+      poza: ['ha-dosar', X('Din joc: dosarul unei paciente', 'From the game: a patient file')] },
+    { t: X('Cum e făcut', 'How it is built'), h: X('Coridorul se construiește singur, de fiecare dată altul', 'The hallway builds itself, different every time'),
+      p: X(['E scris în Luau. Camerele, oamenii, treburile lor și anomalia se aleg la fiecare etaj. Un program separat a simulat 13.500 de etaje: niciunul fără anomalie, nicio repetare. Alt test a construit 400 de coridoare și a verificat că nimeni nu rămâne în perete.', 'Pe calculatoarele și telefoanele mai slabe, jocul își scade singur calitatea.'], ['It is written in Luau. The rooms, the people, what they do and the anomaly are picked on every floor. A separate program simulated 13,500 floors: none without an anomaly, no repeats. Another test built 400 hallways and checked that nobody ends up inside a wall.', 'On slower computers and phones, the game lowers its own quality.']) },
+    { t: X('Joacă', 'Play'), h: X('E public pe Roblox, pentru 16+', 'It is public on Roblox, for ages 16+'),
+      p: X(['Merge singur sau în echipă, până la 4 jucători. Textul din joc e în engleză.'], ['Play alone or in a team of up to 4.']), leg: 1 },
+  ] },
   joc: { cul: ['#0d3a30', '#3a2414'], cod: 'https://github.com/deniscalea/FPGA-Multi-Player-Reaction-Time-Game', cap: [
     { t: X('Joacă', 'Play') },
     { t: X('Ideea', 'The idea'), h: X('Un joc fără program, făcut doar din circuite', 'A game with no software, only circuits'),
@@ -51,13 +67,15 @@ const SVG = {
 };
 export const are = id => !!P[id];
 const FOTO = { toata: 'a', semnal: 'b', fault: 'c', afisaj: 'd' };
-const img = (u, alt, w, h) => { const i = new Image(w, h); i.loading = 'lazy'; i.decoding = 'async'; i.alt = alt; i.src = `img/foto-${u}.webp`; return i; };
+const img = (u, alt, w, h) => { const i = new Image(w, h); i.loading = 'lazy'; i.decoding = 'async'; i.alt = alt; if (u) i.src = `img/foto-${u}.webp`; return i; };
 export function pagina(id, lang) {
   const d = P[id], t = x => x[lang]; const h = document.createElement('div'); h.className = 'foaie'; h.style.setProperty('--a', d.cul[0]); h.style.setProperty('--b', d.cul[1]);
   d.cap.forEach((c, i) => {
     const s = document.createElement('section'); s.dataset.cap = t(c.t); if (!i || c.tur) { s.className = 'etapa' + (c.tur ? ' tur' : ''); if (c.tur) s.setAttribute('aria-label', t(c.t)); h.append(s); return; }
     s.innerHTML = `<h2>${t(c.h)}</h2>${t(c.p).length ? `<div class="txt">${t(c.p).map(x => `<p>${x}</p>`).join('')}</div>` : ''}`;
     if (c.mare) { const f = document.createElement('figure'), q = document.createElement('figcaption'); f.className = 'mare'; q.textContent = t(c.mare[1]); f.append(img(c.mare[0] + '-' + lang, t(c.mare[1]), 1500, 940), q); s.append(f); }
+    if (c.poza) { const f = document.createElement('figure'), q = document.createElement('figcaption'), i = img('', t(c.poza[1]), 1500, 844); i.src = `img/${c.poza[0]}.webp`; f.className = 'mare'; q.textContent = t(c.poza[1]); f.append(i, q); s.append(f); }
+    if (c.leg) s.insertAdjacentHTML('beforeend', `<a class="key main" href="${d.leg[0]}" target="_blank" rel="noopener">${t(d.leg[1])}</a>`);
     const L = c.foto; if (L) { const f = document.createElement('div'); f.className = 'cutie foto n' + L.length; L.forEach(([u, x]) => { const g = document.createElement('figure'), q = document.createElement('figcaption'); q.textContent = t(x); g.append(img('placa-' + FOTO[u], t(x), 1000, 625), q); f.append(g); }); s.append(f); }
     if (c.svg) s.insertAdjacentHTML('beforeend', `<div class="cutie">${SVG[c.svg](lang)}</div>`);
     if (c.cod) { const p = document.createElement('pre'); p.className = 'cutie'; p.tabIndex = 0; p.textContent = c.cod; s.append(p); }
