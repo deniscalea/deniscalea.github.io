@@ -4,7 +4,7 @@ import { engleza } from './engleza.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const loader = new THREE.TextureLoader();
-const ale = []; let limbaAcum = 'ro'; // capturile Bonix se schimbă odată cu limba
+const ale = []; let limbaAcum = 'ro'; // capturile BONX se schimbă odată cu limba
 const pune = async p => { const l = limbaAcum, im = l === 'en' ? await engleza(p.url) : p.ro; if (l !== limbaAcum || !im || p.t.image === im) return; p.t.dispose(); p.t.image = im; p.t.needsUpdate = true; };
 export const limba = l => { limbaAcum = l; ale.forEach(p => pune(p).catch(() => { })); };
 export function tex(url) {

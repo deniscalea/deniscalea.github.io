@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SITEURI, APLICATII, T } from './date.js';
+import { SITEURI, APLICATII, JOCURI, T } from './date.js';
 import * as O from './obiecte.js';
 import { fundal } from './fundal.js';
 import { mana } from './mana.js';
@@ -9,6 +9,7 @@ import { afis as afise } from './afise.js';
 import { are, pagina, fermoar } from './pagini.js';
 import { placa } from './placa.js';
 import { USOR } from './usor.js';
+import { pacient } from './jocuri.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -29,7 +30,7 @@ const sun = new THREE.DirectionalLight('#dfe8ff', 1.75); sun.position.set(-4, 8,
 const glow = new THREE.PointLight('#c9cede', 8, 14, 1.6); S.add(glow);
 
 /* ───── cutia: pânza din spate, pereții, rama ───── */
-const NEGRU = new THREE.MeshBasicMaterial({ color: 0 }), ALB = new THREE.Color('#fff'), DEP = 3, HOME = ['#1b2c74', '#0b0e1c', '#c8121f'], NOBJ = 7;
+const NEGRU = new THREE.MeshBasicMaterial({ color: 0 }), ALB = new THREE.Color('#fff'), DEP = 3, HOME = ['#1b2c74', '#0b0e1c', '#c8121f'], NOBJ = 8;
 const U = {
   uMix: { value: 1 }, uTime: { value: 0 }, uFlash: { value: 0 },
   c1: { value: new THREE.Color(HOME[0]) }, c2: { value: new THREE.Color(HOME[1]) }, c3: { value: new THREE.Color(HOME[2]) },
@@ -74,7 +75,7 @@ let pal = HOME.map(c => new THREE.Color(c)); const tint = c => pal = c.map(x => 
 
 /* ───── obiectele ───── */
 await incarca();
-const defs = [['about', personaj(), .84], ['contact', O.envelope(), .82], ['sites', O.windows(), .92], ['apps', O.phone('img/bonix-acasa.webp'), .88], ['hw', placa(), .74], ['cvs', O.paper(), .84]];
+const defs = [['about', personaj(), .84], ['contact', O.envelope(), .82], ['sites', O.windows(), .92], ['apps', O.phone('img/bonix-acasa.webp'), .88], ['hw', placa(), .74], ['cvs', O.paper(), .84], ['jocuri', pacient(), .86]];
 const objs = defs.map(([id, mesh, s], i) => {
   const g = new THREE.Group(); g.add(mesh); S.add(g); const b = document.createElement('button'); b.style.opacity = 0; b.hidden = id === 'hw'; b.onclick = () => go(id); $('#labels').append(b);
   b.onpointerenter = () => hover = objs[i]; b.onpointerleave = () => hover = null;
@@ -83,14 +84,14 @@ const objs = defs.map(([id, mesh, s], i) => {
 let hover = null, drag = null, view = 'home';
 const usureaza = g => { if (USOR) g.traverse(o => { const m = o.material; if (m?.isMeshPhysicalMaterial && !m.userData.usor) { m.userData.usor = 1; if (m.roughness > .3) m.clearcoat = 0; if (m.sheen) { m.sheen = 0; } } }); return g; };
 objs.forEach(o => usureaza(o.g));
-const POS = { about: [.1, .7], contact: [.9, .76], sites: [.33, .23], apps: [.63, .24], hw: [.5, -.9], cvs: [.89, .27] };
-const POSM = { about: [.24, .86], contact: [.76, .88], sites: [.29, .3], apps: [.76, .32], hw: [.5, -.9], cvs: [.52, .165] };
+const POS = { about: [.1, .7], contact: [.9, .76], sites: [.33, .23], apps: [.63, .24], hw: [.5, -.9], cvs: [.89, .27], jocuri: [.11, .27] };
+const POSM = { about: [.24, .86], contact: [.76, .88], sites: [.27, .365], apps: [.76, .365], hw: [.5, -.9], cvs: [.76, .135], jocuri: [.27, .135] };
 const at = (x, y, z = .7) => { const f = (DIST - z) / DIST; return [(x - .5) * room.w * f, (room.y + (y - .5) * room.h) * f, z]; };
 function layout() {
-  const k = mobile ? clamp(room.w / 6.4, .5, .85) : clamp(room.h / 7.6, .7, 1.05) * Math.min(1, room.w / 13);
+  const k = mobile ? clamp(Math.min(room.w / 6.4, room.h / 10.4), .5, .85) : clamp(room.h / 7.6, .7, 1.05) * Math.min(1, room.w / 13);
   objs.forEach(o => {
     let hp = at(...(mobile ? POSM : POS)[o.id]), s = o.base * k, rh = [0, 0, 0];
-    if (o.id === 'sites') rh = [0, .2, 0]; if (o.id === 'apps') { rh = [0, -.3, .1]; if (mobile) s *= .72; } if (o.id === 'hw') rh = [-.5, .1, .12]; if (o.id === 'cvs') { rh = [0, -.2, -.12]; if (mobile) s *= .7; } if (o.id === 'about' && mobile) s *= .86; if (o.id === 'contact') rh = [-.1, -.2, .1];
+    if (o.id === 'sites') { rh = [0, .2, 0]; if (mobile) s *= .84; } if (o.id === 'apps') { rh = [0, -.3, .1]; if (mobile) s *= .64; } if (o.id === 'hw') rh = [-.5, .1, .12]; if (o.id === 'cvs') { rh = [0, -.2, -.12]; if (mobile) s *= .62; } if (o.id === 'jocuri') { rh = [0, .3, 0]; if (mobile) s *= .66; } if (o.id === 'about' && mobile) s *= .86; if (o.id === 'contact') rh = [-.1, -.2, .1];
     if (view !== 'home') {
       if (o.id === view && view === 'about') { hp = mobile ? at(.5, .82) : at(.25, .5); s *= mobile ? 1.3 : 2.3; }
       else if (o.id === view && view === 'contact') { hp = mobile ? at(.7, .83) : at(.43, .7); s *= mobile ? 1.05 : 1.45; rh = [.1, -.32, .16]; }
@@ -123,11 +124,11 @@ function mkCard(d) {
   const c = { d, m, u, s: 1, fit() { this.s = d.gen === 'telefon' ? (mobile ? room.h * .36 : Math.min(room.h * .64, room.w * .36)) / 2.05 : d.gen ? (mobile ? Math.min(room.w * .78 / 3.3, room.h * .31 / 2.4) : Math.min(room.w * .43 / 3.3, room.h * .6 / 2.5)) : d.par ? room.h * (mobile ? .56 : .6) / 1.98 : Math.min(room.w * (mobile ? .8 : .44) / 1.6, room.h * .56); } }; gal.add(usureaza(m)); m.visible = false; return c;
 }
 const ECRANE = APLICATII.flatMap(a => (a.ecrane || []).map(e => ({ ...e, par: a.id, tip: a.tip, app: a.nume, culori: e.culori || a.culori, mod: a.mod })));
-[...SITEURI, ...APLICATII, ...ECRANE].forEach(d => cards.push(mkCard(d)));
+[...SITEURI, ...APLICATII, ...ECRANE, ...JOCURI].forEach(d => cards.push(mkCard(d)));
 let app = null, etapa = 0, sy = 0;
 const HM = mana(); let hr = 0; S.add(HM.g); HM.g.visible = false;
 let reveal = 0;
-function setList() { list = cards.filter(c => view === 'sites' ? !c.d.gen && !c.d.par && (filt === 'all' || c.d.tip === filt) : view === 'apps' ? c.d.gen : view === 'scr' ? c.d.par === app : false); if (!list.length) return; idx = clamp(idx, 0, list.length - 1); }
+function setList() { list = cards.filter(c => view === 'sites' ? !c.d.gen && !c.d.par && !c.d.joc && (filt === 'all' || c.d.tip === filt) : view === 'apps' ? c.d.gen : view === 'scr' ? c.d.par === app : view === 'jocuri' ? c.d.joc : false); if (!list.length) return; idx = clamp(idx, 0, list.length - 1); }
 let appIdx = 0;
 const enter = d => d.link ? window.open(d.link, '_blank', 'noopener') : d.gen ? go(d.id) : 0;
 function step(n) { const k = clamp(idx + n, 0, list.length - 1); if (k !== idx) { idx = k; if (view === 'apps') appIdx = k; if (view === 'scr') { HM.glis = calm ? 0 : 1; HM.dir = Math.sign(n); } splat(n * -room.w * .3, 0, .9, 6); say(); ui(); } }
@@ -178,7 +179,7 @@ function tabel() {
 /* ───── stare și interfață ───── */
 function say(x) {
   mod = 0; if (x) return view === 'hw' ? write(x, mobile ? .86 : .17, mobile ? .15 : .17, mobile ? .84 : .34, mobile ? .5 : .8) : write(x, mobile ? .84 : .86, .2, .9);
-  if (view === 'home') { write(PROBA ? [PROBA] : mobile ? ["Denis", "Calin"] : ["Denis Calin"], mobile ? .47 : .5, mobile ? .24 : .4, mobile ? .86 : .66); tint(HOME); }
+  if (view === 'home') { write(PROBA ? [PROBA] : mobile ? ["Denis", "Calin"] : ["Denis Calin"], mobile ? .41 : .5, mobile ? .24 : .4, mobile ? .86 : .66); tint(HOME); }
   else if (view === 'apps') { const d = list[idx].d; mod = d.mod || 0; write([mobile ? "" : d.pini || d.nume], .88, .15, .46, .31); tint(d.culori); }
   else if (view === 'scr') { const d = list[idx].d; mod = d.mod || 0; write([mobile ? '' : etapa ? ime(d) : d.app], mobile ? .1 : .5, mobile ? .1 : .26, mobile ? .8 : .4, mobile ? .5 : .73); tint(d.culori); }
   else if (list.length) { const d = list[idx].d; mod = d.mod || 0; write([ime(d)], .87, mobile ? .13 : .2, .84); tint(d.culori); }
@@ -196,8 +197,8 @@ function ui() {
   const add = (b, f) => { b.dataset.f = f; ctl.append(b); if (foc === f) b.focus(); };
   if (view === 'home') add(btn('see', 'main', () => go('sites')), 'see');
   if (list.length) {
-    const d = list[idx].d; const v = view === 'scr', A = v && !etapa && APLICATII.find(a => a.id === app); nm.textContent = A ? A.nume : d.par ? `${d.app}: ${ime(d).toLowerCase()}` : d.nume; const g = document.createElement('span'); g.className = 'tag'; g.textContent = t(d.tip); nm.append(g); tx.textContent = (A || d)[lang];
-    if (A) add(btn('jos', 'main', () => mergi(1)), 'j'); if (!v) { add(btn('prev', 'sq', () => step(-1), '‹'), 'p'); add(btn('next', 'sq', () => step(1), '›'), 'n'); } if (d.link) add(lnk('open', d.link, 'main'), 'o');
+    const d = list[idx].d; const v = view === 'scr', A = v && !etapa && APLICATII.find(a => a.id === app); nm.textContent = A ? A.nume : d.par ? `${d.app}: ${ime(d)}` : d.nume; const g = document.createElement('span'); g.className = 'tag'; g.textContent = t(d.tip); nm.append(g); tx.textContent = (A || d)[lang];
+    if (A) add(btn('jos', 'main', () => mergi(1)), 'j'); if (!v) { add(btn('prev', 'sq', () => step(-1), '‹'), 'p'); add(btn('next', 'sq', () => step(1), '›'), 'n'); } if (d.link) add(lnk(d.joc ? 'oroblox' : 'open', d.link, 'main'), 'o');
     if (d.gen) { add(btn(d.id === 'joc' ? 'play' : 'screens', 'main', () => enter(d)), 'e'); const p = $('#p-app'), k = d.id + lang; if (p.dataset.k !== k) { p.dataset.k = k; p.innerHTML = `<p class="lead">${d.lung[lang]}</p><ul>${d.fapte[lang].map(x => `<li>${x}</li>`).join('')}</ul><p class="note">${d.nota[lang]}</p>` + (d.cod ? `<a class="key" href="${d.cod}" target="_blank" rel="noopener">${t('code')}</a>` : ''); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; } }
     if (view === 'sites') ['all', ...['demo', 'concept', 'real'].filter(k => SITEURI.some(s => s.tip === k))].forEach(k => { const b = document.createElement('button'); b.textContent = t(k); b.setAttribute('aria-pressed', filt === k); b.onclick = () => { filt = k; idx = 0; setList(); say(); ui(); }; ch.append(b); });
   }
@@ -210,7 +211,7 @@ function ui() {
   }
 }
 const EC = APLICATII.filter(a => a.ecrane).map(a => a.id);
-const HASH = { home: '', sites: 'site-uri', apps: 'aplicatii', hw: 'joc', about: 'despre', contact: 'contact' };
+const HASH = { home: '', sites: 'site-uri', jocuri: 'jocuri', apps: 'aplicatii', hw: 'joc', about: 'despre', contact: 'contact' };
 function go(v) { if (v === 'cvs') return window.open(cvUrl(), '_blank', 'noopener'); location.hash = HASH[v] ?? v; }
 function where() { const h = location.hash.slice(1); app = EC.includes(h) ? h : null; return app ? 'scr' : Object.keys(HASH).find(k => HASH[k] === h) || 'home'; }
 function route() {
@@ -240,7 +241,7 @@ addEventListener('pointermove', e => {
 const up = e => {
   if (!P.d) return; const d = P.d, o = drag; P.d = null; drag = null; if (e.type === 'pointercancel') return;
   if (o && d.mv < 8) return go(o.id); if (view === 'contact' && d.mv < 8 && arunc > .7) { const c = pick(P.x, P.y); if (c === objs[1]) { c.v.y += 13; c.rv.x += 9; c.rv.z -= 4; } }
-  if (list.length) { const dx = view === 'scr' ? e.clientY - d.sy : e.clientX - d.sx; if (view === 'scr') { if (d.mv < 8 && onPhone() && !etapa) mergi(3); } else if (d.mv < 8) { const i = pickCard(P.x, P.y); if (i === idx) enter(list[i].d); else if (i >= 0) step(i - idx); } else if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); }
+  if (list.length) { const dx = view === 'scr' ? e.clientY - d.sy : e.clientX - d.sx; if (view === 'scr') { if (d.mv < 8 && onPhone() && !etapa) mergi(sect.findIndex(s => s.classList.contains('tur'))); } else if (d.mv < 8) { const i = pickCard(P.x, P.y); if (i === idx) enter(list[i].d); else if (i >= 0) step(i - idx); } else if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); }
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 let wl = 0; addEventListener('wheel', e => { if (!list.length || view === 'scr') return; const now = performance.now(), d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(d) < 8 || now - wl < 420) return; wl = now; step(Math.sign(d)); }, { passive: true });
@@ -265,10 +266,10 @@ function deruleaza() {
 }
 let arat = null, lasat = 0, poza = null, nr = 0;
 function numeste(o) {
-  const cu = ['sites', 'apps', 'cvs'].includes(o.id); mod = 0; write([t(o.id)], cu ? .135 : .5, cu ? .17 : .3, .7); splat(o.p.x, o.p.y, .8); if (!cu) return; const id = o.id;
+  const cu = ['sites', 'apps', 'jocuri', 'cvs'].includes(o.id); mod = 0; write([t(o.id)], cu ? .135 : .5, cu ? .17 : .3, .7); splat(o.p.x, o.p.y, .8); if (!cu) return; const id = o.id;
   afise(id, lang, DA).then(x => { if (arat !== id) return; U.tP.value = x; const h = room.h * .315; U.uPr.value.set(0, -room.h * .06, h * 1.6, h); poza = id; }).catch(() => { });
 }
-const DA = { sites: SITEURI.map(s => s.poza), apps: APLICATII[0].poze, cvs: 'img/cv.webp' };
+const DA = { sites: SITEURI.map(s => s.poza), apps: APLICATII[0].poze, jocuri: JOCURI.map(s => s.poza), cvs: 'img/cv.webp' };
 /* ───── bucla ───── */
 const q = new THREE.Vector3(); let last = 0, time = 0, bravo = 0, arunc = 0, tinut = 0;
 let cadru = 0;
@@ -302,8 +303,9 @@ function frame(now) {
     o.rv.x += ((rx - o.r.x) * 16 - o.v.y * 1.1) * dt; o.rv.y += ((ry - o.r.y) * 16 + o.v.x * 1.1) * dt; o.rv.z += ((rz - o.r.z) * 16 - o.v.x * .7) * dt; o.rv.multiplyScalar(Math.exp(-4.2 * dt)); o.r.addScaledVector(o.rv, dt);
     o.s = lerp(o.s, o.sh * (hover === o ? 1.08 : 1), 1 - Math.exp(-dt * 6)); o.g.position.copy(o.p); o.g.rotation.set(o.r.x, o.r.y, o.r.z); o.g.scale.setScalar(o.s);
     const u = U.uObj.value[o.i], pr = (DIST + DEP - .7) / DIST; u.set(o.p.x * pr, (o.p.y - room.y) * pr, o.s * .95, 1);
-    if (view === 'home') { q.copy(o.p); q.y -= o.s * (o.id === 'about' ? 1.22 : o.id === 'apps' ? 1.12 : o.id === 'contact' ? .76 : o.id === 'cvs' ? .98 : 1); q.project(cam); o.b.style.opacity = ''; o.b.style.transform = `translate(${((q.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - q.y * .5) * VH).toFixed(1)}px) translate(-50%,0)`; o.b.classList.toggle('on', hover === o); }
+    if (view === 'home') { q.copy(o.p); q.y -= o.s * (o.id === 'about' ? 1.22 : o.id === 'apps' ? 1.12 : o.id === 'contact' ? .76 : o.id === 'cvs' ? .98 : o.id === 'jocuri' ? 1.12 : 1); q.project(cam); o.b.style.opacity = ''; o.b.style.transform = `translate(${((q.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - q.y * .5) * VH).toFixed(1)}px) translate(-50%,0)`; o.b.classList.toggle('on', hover === o); }
   }
+  objs[6].mesh.userData.tick(dt, view === 'home' && (hover === objs[6] || drag === objs[6]), calm);
   if (view === 'hw') { brd.tick(dt); if (J.st === 'PLAY') afis(J.u, Math.floor(performance.now() - J.t0)); } else if (view === 'apps') cards.forEach(c => c.d.gen === 'placa' && c.m.userData.tick(dt));
   glow.intensity = lerp(glow.intensity, view === 'hw' ? 3 : 8, .1);
   const hd = objs[0].mesh.userData; hd.head.rotation.y = lerp(hd.head.rotation.y, clamp((P.x - objs[0].p.x) * .09, -.65, .65) * P.on, view === 'contact' ? 0 : .08); hd.head.rotation.x = lerp(hd.head.rotation.x, clamp((objs[0].p.y - P.y) * .07, -.35, .35) * P.on, view === 'contact' ? 0 : .08);
@@ -336,7 +338,7 @@ function frame(now) {
     const i = list.indexOf(c), d = i - pos, on = i >= 0 && Math.abs(d) < 3; c.m.visible = on; if (!on) return; const e = Math.min(Math.abs(d), 1), w = c.d.par ? c.s * 1.75 : c.s * 1.6 * (mobile ? 1.02 : 1.06);
     const y = room.y + room.h * (mobile ? .1 : .115); c.m.position.set(d * w, y * .97 + Math.sin(time * .9 + i) * .04 - (1 - reveal) * 7, .9 - e * .35); c.m.rotation.set(clamp(-(P.y - y) * .025, -.12, .12) * (1 - e), -clamp(d, -1.4, 1.4) * .5 + clamp(P.x * .02, -.12, .12) * (1 - e) + pvel * .04, 0); c.m.scale.setScalar(c.s * (1 - e * .18)); if (c.u) c.u.g.value = 1 - e; else c.m.children[2].material.color.setScalar(1 - e * .6);
   });
-  const gv = U.uObj.value[6]; if (view === 'apps') gv.set(mobile ? 0 : -room.w * .2, room.h * (mobile ? .3 : .06), list[idx].s * 1.1, reveal); else if (view === 'scr') gv.set(mobile ? 0 : -room.w * .2, 0, room.h * .32, hr); else if (list.length) gv.set(0, room.h * .13, list[idx].s * .8, reveal * .8); else gv.w = 0;
+  const gv = U.uObj.value[NOBJ - 1]; if (view === 'apps') gv.set(mobile ? 0 : -room.w * .2, room.h * (mobile ? .3 : .06), list[idx].s * 1.1, reveal); else if (view === 'scr') gv.set(mobile ? 0 : -room.w * .2, 0, room.h * .32, hr); else if (list.length) gv.set(0, room.h * .13, list[idx].s * .8, reveal * .8); else gv.w = 0;
   { const m = U.uMo.value, v = U.uMv.value, k = (DIST + DEP) / DIST, km = 1 - Math.exp(-dt * 5), ox = m.x, oy = m.y; m.x = lerp(m.x, P.x * k, km); m.y = lerp(m.y, (P.y - room.y) * k, km); m.z = lerp(m.z, calm ? 0 : P.on, km * .5); v.x = lerp(v.x, clamp((m.x - ox) * 9, -1.4, 1.4), .12); v.y = lerp(v.y, clamp((m.y - oy) * 9, -1.4, 1.4), .12); }
   if (sus_) deseneaza();
 }
